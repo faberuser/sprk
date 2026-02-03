@@ -1,6 +1,6 @@
 # SPRK Server Emulator
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 This project is for educational and preservation purposes only. The game's service has ended (End of Service/EoS), and this server allows players to continue enjoying the game privately.
 
@@ -10,8 +10,9 @@ This project is for educational and preservation purposes only. The game's servi
 - Equipment system
 - Campaign battles
 - Tutorial system (dead end)
+- Stamina management
 
-## Features (WIP)
+## Features
 
 - User authentication and session management
 - Hero collection and management
