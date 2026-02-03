@@ -4,6 +4,13 @@
 
 This project is for educational and preservation purposes only. The game's service has ended (End of Service/EoS), and this server allows players to continue enjoying the game privately.
 
+## Progress
+
+- Guest authentication
+- Equipment system
+- Campaign battles
+- Tutorial system (dead end)
+
 ## Features (WIP)
 
 - User authentication and session management
@@ -23,8 +30,8 @@ This project is for educational and preservation purposes only. The game's servi
 
 ### Prerequisites
 
-- Rust 1.70+ (Install from https://rustup.rs)
-- SQLite (bundled with the project)
+- Rust 1.9+ ([Install from https://rustup.rs](https://rust-lang.org/tools/install/))
+- SQLite ([bundled with the project](https://www.sqlite.org/download.html))
 
 ### Build Steps
 
