@@ -1,0 +1,56 @@
+# SPRK Server Emulator
+
+## ⚠️ Disclaimer
+
+This project is for educational and preservation purposes only. The game's service has ended (End of Service/EoS), and this server allows players to continue enjoying the game privately.
+
+## Features (WIP)
+
+- User authentication and session management
+- Hero collection and management
+- Equipment system
+- Campaign battles
+- Guild system
+- Mail system
+- Friend system
+- Attendance/daily rewards
+- Achievement tracking
+- Stamina management
+- Tutorial system
+- GM/Cheat commands for testing
+
+## Building the Server
+
+### Prerequisites
+
+- Rust 1.70+ (Install from https://rustup.rs)
+- SQLite (bundled with the project)
+
+### Build Steps
+
+```bash
+# Navigate to the server directory
+cd server
+
+# Build in release mode
+cargo build --release
+
+# The binary will be at target/release/sprk-server.exe (Windows)
+# Or target/release/sprk-server (Linux/Mac)
+```
+
+### Running the Server
+
+```bash
+# Run the server (default port 8080)
+cargo run --release
+
+# Or run the binary directly
+./target/release/sprk-server
+```
+
+The server will:
+
+1. Create a SQLite database file (`sprk.db`) on first run
+2. Initialize all required tables
+3. Start listening on `http://0.0.0.0:8080`
