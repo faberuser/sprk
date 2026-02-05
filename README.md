@@ -9,7 +9,9 @@ This project is for educational and preservation purposes only. The game's servi
 - Guest authentication
 - Equipment system
 - Campaign battles
-- Tutorial system (dead end)
+- Tutorial system (WIP), not implemented:
+    - Rewards during tutorial
+    - Get hero animation (Kasel, Frey, Cleo, Roi, Clause?)
 - Stamina management
 
 ## Features
