@@ -19,6 +19,7 @@ This project is for educational and preservation purposes only. The game's servi
 - User authentication and session management
 - Hero collection and management
 - Equipment system
+- Inventory system
 - Campaign battles
 - Guild system
 - Mail system
