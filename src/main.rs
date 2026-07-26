@@ -32,7 +32,7 @@ async fn main() -> anyhow::Result<()> {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    tracing::info!("Starting SPRK Server Emulator...");
+    tracing::info!("Starting sprk Server Emulator...");
 
     // Initialize database
     let db = database::init_database().await?;
@@ -207,5 +207,5 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn health_check() -> &'static str {
-    "SPRK Server Emulator is running!"
+    "sprk Server Emulator is running!"
 }

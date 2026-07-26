@@ -1,8 +1,12 @@
-# SPRK Server Emulator
+# sprk
 
 ## Disclaimer
 
-This project is for educational and preservation purposes only. The game's service has ended (End of Service/EoS), and this server allows players to continue enjoying the game privately.
+This project is for educational and preservation purposes only.
+
+- All trademarks, copyrights, and other intellectual property related to the original game and its associated franchise belong to their respective owners.
+- This repository does not include any copyrighted game assets, binaries, or master data.
+- Use this software at your own risk. The authors assume no responsibility for any damages or legal consequences resulting from its use.
 
 ## Progress
 

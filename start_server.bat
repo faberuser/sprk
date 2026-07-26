@@ -1,8 +1,8 @@
 @echo off
-REM Start SPRK Server Emulator with LAN configuration
+REM Start sprk server with LAN configuration
 REM This allows clients on other machines to connect
 
-echo Starting SPRK Server Emulator...
+echo Starting sprk server...
 echo Server will be accessible at: 192.168.1.96:8080
 echo.
 

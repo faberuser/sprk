@@ -1,8 +1,8 @@
 @echo off
-REM Start SPRK Server Emulator with localhost configuration
+REM Start sprk server with localhost configuration
 REM This is for testing on the same machine as the server
 
-echo Starting SPRK Server Emulator (localhost mode)...
+echo Starting sprk server (localhost mode)...
 echo Server will be accessible at: 127.0.0.1:8080
 echo.
 
