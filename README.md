@@ -44,6 +44,8 @@ cargo build --release
 
 ### Running the Server
 
+`SPRK_SERVICE_MODE=game` (the default) runs the game services.
+
 ```bash
 # Run the server (default port 8080)
 cargo run --release
