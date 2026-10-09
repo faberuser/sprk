@@ -21,10 +21,6 @@ This project is for educational and preservation purposes only.
 
 See [feature status](docs/feature-status.md) for implemented capabilities, testing status, limitations, and remaining work.
 
-## Source layout
-
-API handlers and tests are grouped by feature under `src/api`. See the [API layout guide](src/api/README.md) for the folder responsibilities.
-
 ## Building the Server
 
 ### Prerequisites
