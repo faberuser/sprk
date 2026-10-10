@@ -21,11 +21,18 @@ This project is for educational and preservation purposes only.
 
 See [feature status](docs/feature-status.md) for implemented capabilities, testing status, limitations, and remaining work.
 
+## Source layout
+
+- `src/api/`: account, gameplay, GM, and protocol handlers
+- `tests/`: Python tool and Windows process-lifetime checks
+
+See [development checks](docs/development.md) before changing server behavior.
+
 ## Building the Server
 
 ### Prerequisites
 
-- Rust 1.9+ ([Install from https://rustup.rs](https://rust-lang.org/tools/install/))
+- Rust 1.93+ ([Install from https://rustup.rs](https://rust-lang.org/tools/install/))
 - SQLite ([bundled with the project](https://www.sqlite.org/download.html))
 
 ### Build Steps
