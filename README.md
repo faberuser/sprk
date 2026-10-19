@@ -64,3 +64,7 @@ The server will:
 1. Create a SQLite database file (`sprk.db`) on first run
 2. Initialize all required tables
 3. Start listening on `http://0.0.0.0:8080`
+
+## Credits
+
+Thanks to Shamomylle/keirakoro/zanezonair for supporting this project.
