@@ -19,16 +19,12 @@ This project is for educational and preservation purposes only.
 - Replays, rankings, and supporting services
 - Configuration and development tools
 
-See [feature status](docs/feature-status.md) for implemented capabilities, testing status, limitations, and remaining work.
-
 ## Source layout
 
 - `src/api/`: account, gameplay, GM, and protocol handlers
 - `tests/`: Python tool and Windows process-lifetime checks
 
 See [the scripts inventory](scripts/README.md) for active CI and development tools.
-
-See [development checks](docs/development.md) before changing server behavior.
 
 ## Building the Server
 
