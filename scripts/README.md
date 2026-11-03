@@ -9,7 +9,6 @@ Run commands from the `sprk-server` repository root unless noted otherwise.
 | [docker/](docker/)         | Container startup, battle worker execution and health checks                             | `docker-entrypoint.sh`, `docker-battle-worker.sh`, `docker-healthcheck.sh`                                                    |
 | [DllDisasm/](DllDisasm/)   | Read-only managed DLL inspection                                                         | `dotnet run --project scripts/DllDisasm -- ...`                                                                               |
 
-The former root scripts now live in these directories; use their new paths.
 Python tools support direct execution, for example:
 
 ```powershell
