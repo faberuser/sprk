@@ -93,7 +93,7 @@ curl --fail http://localhost:8081/health
 | ----------------- | ----------------------- | ---------------------------------------------------- |
 | `game`            | `http://localhost:8080` | service state in the `game-data` volume              |
 | `postgres`        | internal only           | game database in the `postgres-data` volume          |
-| `postgres-backup` | none                    | nightly `pg_dump` files in `SPRK_DB_BACKUP_HOST_DIR` |
+| `postgres-backup` | none                    | daily `pg_dump` files in `SPRK_DB_BACKUP_HOST_DIR`, optionally copied to `SPRK_DB_BACKUP_COPY_HOST_DIR` |
 
 Chat and battle use
 `/ws/chat` and `/ws/battle` on the game port; the GM listener uses port 8082
