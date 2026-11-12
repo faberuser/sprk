@@ -1,5 +1,12 @@
 # SPRK development instructions
 
+## Repository layout
+
+The root Cargo workspace contains the Rust package in `server/`.
+Run build and orchestration commands from the repository root. Shared `tables/`,
+`config/`, documentation, CI and Docker orchestration files stay at root;
+generated builds stay in `target/` or `artifacts/`.
+
 ## Shell and efficient DLL inspection
 
 - On Windows, prefer Git Bash when available for routine repository navigation,
@@ -31,5 +38,5 @@
 When given a game log, a database dump, a diagnostics report or a slow, failing
 or locking server, follow [the database guide](docs/database-diagnostics.md):
 handle the files as player data, load dumps only into a scratch container, run
-`scripts/server/db_diagnostics.py`, and fix the cause in server code with a
+`server/scripts/database/db_diagnostics.py`, and fix the cause in server code with a
 regression test and before/after numbers.
