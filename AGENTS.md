@@ -25,3 +25,11 @@
   DLL bytes or entire assemblies into chat. Reuse local disassembly/decompilation
   output when helpful, checking the source DLL hash to avoid stale results and
   keeping generated output out of tracked source unless intentionally required.
+
+## Database performance and diagnostics
+
+When given a game log, a database dump, a diagnostics report or a slow, failing
+or locking server, follow [the database guide](docs/database-diagnostics.md):
+handle the files as player data, load dumps only into a scratch container, run
+`scripts/server/db_diagnostics.py`, and fix the cause in server code with a
+regression test and before/after numbers.
