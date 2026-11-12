@@ -185,9 +185,9 @@ consistent.
 
 - `server/src/api/`: account, gameplay, GM, and protocol handlers
 - `server/migrations/`: PostgreSQL schema, triggers and SQL helper functions
-- `server/scripts/`: local server, database and battle-worker tools
-- `server/scripts/docker/`: container entrypoints and health checks
-- `server/tests/`: server integration tests and process-lifetime checks
+- `server/scripts/`: local server, database, battle-worker and container tools
+- `server/tests/`: server integration tests, fixtures and process-lifetime checks
+- `tables/` and `config/`: server game tables and shared configuration
 - `.github/`, Dockerfiles and Compose/Bake files: shared CI and deployment
 
 Server commands remain `cargo build` and `cargo test --locked` from the root.

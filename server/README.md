@@ -2,8 +2,7 @@
 
 The Rust package, PostgreSQL migrations, server tests and GM CLI live here.
 Server tools are grouped under `server/scripts/`: `database/`, `local/`,
-`worker/`, `performance/` and `docker/`. Shared tables, configuration, CI and Docker
-orchestration files remain at the repository root.
+`worker/`, `performance/` and `docker/`.
 
 Run commands from the repository root:
 

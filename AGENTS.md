@@ -2,12 +2,19 @@
 
 ## Repository layout
 
-The root Cargo workspace contains the Rust package in `server/`.
-Run build and orchestration commands from the repository root. Shared `tables/`,
-`config/`, documentation, CI and Docker orchestration files stay at root;
-generated builds stay in `target/` or `artifacts/`.
+Run every command from the
+repository root.
 
-## Shell and efficient DLL inspection
+| Path | Contents |
+| --- | --- |
+| `server/` | Rust server (`src/`), PostgreSQL `migrations/`, `tests/`, `gm.py`, `scripts/` |
+| `tables/`, `config/` | Server game tables and shared configuration |
+| `docs/`, `Dockerfile*`, `docker-compose.yml` | Documentation, CI and container orchestration |
+
+It holds the Unity player and assets, which are
+never source: only `Assembly-CSharp.dll` and `Sprk*.dll` are built here.
+
+## Shell and efficient inspection
 
 - On Windows, prefer Git Bash when available for routine repository navigation,
   `git`, `rg`, and text inspection. On Linux/macOS, use the available native shell.
@@ -27,11 +34,6 @@ generated builds stay in `target/` or `artifacts/`.
   before recursive operations. Keep each file operation within one shell.
 - Reduce tool output: search scoped paths with `rg`, list candidate files before
   reading them, and return relevant line ranges or matches.
-- Inspect managed DLLs with the repository's disassembly/patch tooling or an
-  appropriate .NET decompiler. Target the needed types/methods; do not dump raw
-  DLL bytes or entire assemblies into chat. Reuse local disassembly/decompilation
-  output when helpful, checking the source DLL hash to avoid stale results and
-  keeping generated output out of tracked source unless intentionally required.
 
 ## Database performance and diagnostics
 
@@ -40,3 +42,10 @@ or locking server, follow [the database guide](docs/database-diagnostics.md):
 handle the files as player data, load dumps only into a scratch container, run
 `server/scripts/database/db_diagnostics.py`, and fix the cause in server code with a
 regression test and before/after numbers.
+
+## Development and deployment
+
+- The normal deployment path is commit to `development`, PR, then merge to
+  `main`.
+  No routine SFTP upload or SSH deployment step is needed. A local signed release
+  alone does not publish a GitHub release or deploy the host.
