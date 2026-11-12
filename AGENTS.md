@@ -22,8 +22,8 @@ The Unity player, assets and tables are never source.
 
 ## Ground rules
 
-- Never regenerate it by decompiling a
-  DLL, and never patch a compiled DLL.
+- Change behavior there; never patch a
+  compiled DLL.
 - Never print or commit private keys, `.env` secrets, player databases or
   game assets. Never rotate keys to bypass a problem.
 - Never edit an applied file in `server/migrations/`; add a new migration.
