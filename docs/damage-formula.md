@@ -332,8 +332,6 @@ The setup:
 
 ## Sources
 
-All paths are in the decompiled `Assembly-CSharp`:
-
 - Pipeline: `NShared/StatController.cs`. See `GiveDamage_Season1`,
   `GetFinalStat`, `MultAndAddStat`, `AttenuateStatUnderMinX` and
   `GetAttackAmountByPower`.
