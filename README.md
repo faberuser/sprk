@@ -1,4 +1,8 @@
-# sprk
+# SPRK
+
+This repository holds both halves:
+
+- **`server/`**: the game server, written in Rust, with a PostgreSQL database.
 
 ## Disclaimer
 
@@ -19,54 +23,53 @@ This project is for educational and preservation purposes only.
 - Replays, rankings, and supporting services
 - Configuration and development tools
 
-## Contents
+## Which section do you need?
 
-- [Play on your own computer](#play-on-your-own-computer): run your own server
-  with Docker, no programming tools needed.
-- [Upgrading from the SQLite version](#upgrading-from-the-sqlite-version): bring
-  an old `sprk.db` over.
-- [Host a server for other players](#host-a-server-for-other-players): the same
-  setup on a Linux server or Portainer.
-- [Contributing](#contributing): build, run and test the server from source.
+| You want to…                           | Read                                                                | You need to install        |
+| -------------------------------------- | ------------------------------------------------------------------- | -------------------------- |
+| Play on your own PC                    | [Play on your own computer](#play-on-your-own-computer)             | Docker Desktop             |
+| Run a server for friends or the public | [Host a server for other players](#host-a-server-for-other-players) | Docker on a Linux machine  |
+| Change the server or the game          | [Contributing](#contributing)                                       | Rust, .NET, Python, Docker |
 
 ## Play on your own computer
 
-The server runs in [Docker](https://www.docker.com/products/docker-desktop/),
-which downloads everything it needs. You do not need to build anything.
+### What you need
 
-You need:
-
-- A 64-bit Windows or Linux PC (Intel or AMD) with a few GB of free memory.
+- A 64-bit Windows PC (Intel or AMD) with a few GB of free memory. The server
+  also runs on Linux; the game itself needs Windows.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/), installed
   and running.
+- It is shared as a ZIP; extract it anywhere.
 
 ### First-time setup
 
 1. Download this repository: on GitHub, click **Code**, then **Download ZIP**,
-   and extract it, for example to `C:\sprk`.
+   and extract it, for example to `C:\sprk`. You only need it for its
+   `docker-compose.yml` and `.env.example` files.
 3. Copy `.env.example` to a new file named `.env`, open it in a text editor
    (Notepad is fine) and change these lines:
 
-   ```ini
-   SPRK_DB_SUPERUSER_PASSWORD=type_a_long_random_password_here
-   SPRK_DB_OWNER_PASSWORD=type_a_different_one_here
-   SPRK_DB_APP_PASSWORD=and_a_third_one_here
-   SPRK_DB_BACKUP_HOST_DIR=./data/db-backups
-   SPRK_GM_KEY=
-   ```
+    ```ini
+    SPRK_DB_SUPERUSER_PASSWORD=type_a_long_random_password_here
+    SPRK_DB_OWNER_PASSWORD=type_a_different_one_here
+    SPRK_DB_APP_PASSWORD=and_a_third_one_here
+    SPRK_DB_BACKUP_HOST_DIR=./data/db-backups
+    SPRK_GM_KEY=
+    ```
 
-   Use three different passwords made of letters, digits, `-` and `_`. You never
-   need to type them again; just do not change them later.
+    Use three different passwords made of letters, digits, `-` and `_`. You never
+    need to type them again; just do not change them later.
+
 4. Open a terminal in the folder (in Windows Explorer, right-click the folder
    and choose **Open in Terminal**) and run:
 
-   ```bash
-   docker compose up -d
-   ```
+    ```bash
+    docker compose up -d
+    ```
 
-   The first start downloads the server and the game files, which can take
-   several minutes. It is ready when <http://localhost:8080/health> and
-   <http://localhost:8081/health> both open in a browser.
+    The first start downloads the server and the current game update, which can
+    take several minutes. It is ready when <http://localhost:8080/health> and
+    <http://localhost:8081/health> both open in a browser.
 
 ### Everyday use
 
@@ -78,8 +81,8 @@ docker compose start                           # start it again
 docker compose pull && docker compose up -d    # update to the latest version
 ```
 
-Docker Desktop restarts the server automatically when your computer starts, as
-long as Docker Desktop itself starts.
+Docker Desktop restarts the server when your computer starts, as long as Docker
+Desktop itself starts.
 
 Your game data stays in Docker between restarts and updates. A backup is written
 to `data\db-backups` once a day; keep that folder. Never run
@@ -89,10 +92,32 @@ Desktop: that deletes your accounts.
 If something does not work, `docker compose ps` shows which part is not
 running and `docker compose logs game` shows the server's messages.
 
+### Upgrading from the SQLite version
+
+Older versions kept the game data in a `sprk.db` file, which the current server
+no longer reads. To bring it over once:
+
+1. Start the current server once so it creates the new database, then stop the
+   game with `docker compose stop game`.
+2. Copy the data. The old file is still in the `game-data` volume and the
+   database has no published port, so run the copy in a container on the
+   stack's network. Volume and network names start with your folder's name
+   (see `docker volume ls`); this example assumes the folder is `sprk`:
+
+    ```bash
+    docker run --rm --network sprk_default -v sprk_game-data:/data -v "$PWD/server/scripts/database":/w:ro \
+      python:3.12-slim sh -c 'pip install -q "psycopg[binary]" && python -I /w/copy_sqlite_to_postgres.py /data/sprk.db --database-url "postgres://sprk_owner:<SPRK_DB_OWNER_PASSWORD>@postgres:5432/sprk"'
+    ```
+
+3. Start the game again with `docker compose start game`.
+
+The copy only goes into a database without accounts, is all or nothing, checks
+every table afterwards and leaves `sprk.db` unchanged.
+
 ## Host a server for other players
 
-This is the same Compose setup on an always-on Linux server, with Docker Engine
-and the Compose plugin (or a Portainer stack using `docker-compose.yml`).
+This is the same Compose setup on an always-on Linux machine with Docker Engine
+and the Compose plugin, or a Portainer stack using `docker-compose.yml`.
 
 ```bash
 cp .env.example .env
@@ -108,7 +133,7 @@ In `.env` (or the Portainer stack variables), set at least:
   volume is first created.
 - `SPRK_GM_KEY`: a random key of at least 32 characters for GM tools, or empty.
 
-Then start and check:
+Every setting is explained in [`.env.example`](.env.example). Then start and check:
 
 ```bash
 docker compose up -d
@@ -117,142 +142,98 @@ curl --fail http://localhost:8080/health/battle
 curl --fail http://localhost:8081/health
 ```
 
-| Service           | Address                 | Data                                                 |
-| ----------------- | ----------------------- | ---------------------------------------------------- |
-| `game`            | `http://localhost:8080` | service state in the `game-data` volume              |
-| `postgres`        | internal only           | game database in the `postgres-data` volume          |
+| Service           | Address                 | Data                                                                                                    |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `game`            | `http://localhost:8080` | service state in the `game-data` volume                                                                 |
+| `postgres`        | internal only           | game database in the `postgres-data` volume                                                             |
 | `postgres-backup` | none                    | daily `pg_dump` files in `SPRK_DB_BACKUP_HOST_DIR`, optionally copied to `SPRK_DB_BACKUP_COPY_HOST_DIR` |
 
 Chat and battle use `/ws/chat` and `/ws/battle` on the game port. The GM
-listener stays on loopback port 8082; never expose it.
+listener stays on port 8082 of `SPRK_GM_BIND_IP` (loopback by default); never
+expose it publicly.
+
+Each server image is pinned to the game update it was built with and installs
+it on startup, so updating the image updates the game for everyone.
 
 More detail:
 
 - [The database guide](docs/database-diagnostics.md): backups, restores,
   settings and diagnostics.
 
-## Upgrading from the SQLite version
-
-Older versions kept the game data in a `sprk.db` file, which the current server
-no longer reads. To bring it over once:
-
-1. Start the current server once (`start_server.bat` or `docker compose up -d`)
-   so it creates the new database, then stop the game (Ctrl+C, or
-   `docker compose stop game`).
-2. Copy the data (`pip install "psycopg[binary]"` first):
-
-   ```bash
-   python -I scripts/server/copy_sqlite_to_postgres.py sprk.db
-   ```
-
-   That targets the `start_server.bat` database. With Docker Compose the old
-   file is still in the `game-data` volume and the database has no published
-   port, so run the script in a container on the stack's network (the volume
-   and network names start with your project folder's name; see
-   `docker volume ls`):
-
-   ```bash
-   docker run --rm --network sprk_default -v sprk_game-data:/data -v "$PWD/scripts/server":/w:ro \
-     python:3.12-slim sh -c 'pip install -q "psycopg[binary]" && python -I /w/copy_sqlite_to_postgres.py /data/sprk.db --database-url "postgres://sprk_owner:<SPRK_DB_OWNER_PASSWORD>@postgres:5432/sprk"'
-   ```
-
-3. Start the game again.
-
-The copy only goes into a database without accounts, is all or nothing, checks
-every table afterwards and leaves `sprk.db` unchanged.
-
 ## Contributing
 
-### Tools
+### How the pieces fit
 
-- [Rust 1.99+](https://rustup.rs) for the server.
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) for the
-  database (and Docker image builds).
-- Python 3 for the scripts in `scripts/` and `gm.py`.
+```text
+                                                                                   ▼
+```
 
-For VS Code, install the analyzer and standard-library sources for your
-toolchain, then run **rust-analyzer: Restart server**:
+The Unity player and the 19 GB of game assets are never source and never live in
+this repository. Only the game's own C# code (`Assembly-CSharp.dll`) and the
+SPRK feature assemblies (`Sprk*.dll`) are built here; everything else comes
+from an existing game folder or the pinned release.
+
+### Repository layout
+
+| Path                                                                      | Contents                                                             |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [`server/`](server/README.md)                                             | Rust server, PostgreSQL migrations, tests, GM CLI and server scripts |
+| `tables/`                                                                 | Game tables the server loads                                         |
+| `docs/`                                                                   | Guides: updates, CI, database, automation and more                   |
+| `Dockerfile`, `Dockerfile.tests`, `docker-bake.hcl`, `docker-compose.yml` | Server image, test image and the Compose stack                       |
+| `start_server.bat`                                                        | Local Windows development server                                     |
+
+### Requirements
+
+| Tool                                                                                        | Needed for                                                     |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Git                                                                                         | Everything                                                     |
+| [Rust 1.99+](https://rustup.rs)                                                             | The server                                                     |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/)                           | The local database, and building images                        |
+
+### Set up a workspace
+
+Clone this repository next to a game folder.
+
+```text
+<workspace>/
+  sprk/          this repository
+```
+
+Run every command from the repository root.
+
+### Work on the server
 
 ```bash
-rustup component add rust-analyzer rust-src
+cargo build                 # debug build
+start_server.bat            # Windows: database, update service and game on localhost
 ```
 
-The workspace settings use this toolchain's `rust-analyzer` from `PATH`, and the
-parent SPRK workspace links `sprk-server/Cargo.toml`.
+[`server/README.md`](server/README.md) covers the local development server,
+configuration, tests, the native battle worker and GM tools.
 
-### Source layout
-
-- `src/api/`: account, gameplay, GM, and protocol handlers
-- `migrations/`: PostgreSQL schema, triggers and SQL helper functions
-- `tests/`: Python tool and Windows process-lifetime checks
-
-See [the scripts inventory](scripts/README.md) for active CI and development tools.
-
-### Run a development server (Windows)
-
-1. Optional: copy `.env.example` to `.env` and set `SPRK_GM_KEY` to enable GM
-   tools on `http://127.0.0.1:8082`.
-2. Run `start_server.bat`.
-
-`start_server.bat` builds the release server and starts the update service
-(port 8081) and the game (port 8080). Close the window or press Ctrl+C to stop
-both.
-
-The game stores its data in PostgreSQL. Unless `DATABASE_URL` is set (in `.env`
-or the terminal), `start_server.bat` runs it for you in the Docker container
-`sprk-postgres-local` on `127.0.0.1:54320`. The data lives in the Docker volume
-of the same name and survives restarts.
-
-```powershell
-# SQL shell on the local database
-docker exec -it sprk-postgres-local psql -U postgres -d sprk
-
-# Start over with an empty database: stop the server, then
-docker rm -f sprk-postgres-local
-docker volume rm sprk-postgres-local
-```
-
-### Build and run the binary directly
+### Tests and checks
 
 ```bash
-cargo build --release   # target/release/sprk-server(.exe)
-
-docker run -d --name sprk-postgres-dev -e POSTGRES_PASSWORD=dev \
-  -p 127.0.0.1:5432:5432 postgres:18 -c max_connections=300
-
-DATABASE_URL=postgres://postgres:dev@127.0.0.1:5432/postgres cargo run --release
+cargo test --locked                                                  # needs SPRK_TEST_POSTGRES_URL, see server/README.md
+python -m unittest discover -s server/scripts -t . -p "test_*.py"
 ```
 
-At startup the server applies the migrations in `migrations/`, then listens on
-`http://0.0.0.0:8080`.
+See [the scripts inventory](docs/scripts.md) for every tool.
 
-| Variable                 | Meaning                                                     |
-| ------------------------ | ----------------------------------------------------------- |
-| `DATABASE_URL`           | game database (required in `game` and `all` modes)          |
-| `DATABASE_MIGRATION_URL` | owner role for migrations; defaults to `DATABASE_URL`       |
-| `PORT`                   | HTTP port, default 8080                                     |
+### Branches and releases
 
-To try the Compose stack with your own build, prepare `build-input/worker`
-(the battle worker), then build the image:
+Commit to `development` (directly or by merging a feature branch), then open a
+pull request from `development` into `main`. Nothing is
+uploaded by hand.
 
-```bash
-docker build -t sprk-server:local .
-SPRK_IMAGE=sprk-server:local docker compose up -d --pull never
-```
+### Documentation
 
-### Tests
-
-Tests need a PostgreSQL server where the role can create databases, such as the
-`sprk-postgres-dev` container above:
-
-```bash
-SPRK_TEST_POSTGRES_URL=postgres://postgres:dev@127.0.0.1:5432/postgres cargo test
-```
-
-The first run builds a migrated template database; each test clones it into its
-own database, and leftovers are dropped on the next run. Parallel tests open many
-connections, hence `-c max_connections=300`. Pull requests also run the checks in
-`.github/workflows/test-pr.yml`.
+| Guide                                                          | Topic                                            |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| [docs/database-diagnostics.md](docs/database-diagnostics.md)   | PostgreSQL operations and performance            |
+| [docs/scripts.md](docs/scripts.md)                             | Every script and its purpose                     |
+| [docs/damage-formula.md](docs/damage-formula.md)               | Combat damage calculation                        |
 
 ## Credits
 
