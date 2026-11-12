@@ -8,18 +8,18 @@ workspace containing this package, so builds go to the shared `target/`.
 
 ## Layout
 
-| Path | Contents |
-| --- | --- |
-| `src/api/` | Request handlers by area: account, gameplay, battle, community, GM, system |
-| `src/models/`, `src/tables/` | Response types and game-table loading |
-| `migrations/` | PostgreSQL schema, triggers and SQL functions, applied at startup |
-| `tests/` | Integration tests and their fixtures |
-| `gm.py` | GM command-line tool |
-| `scripts/local/` | `start_server.bat` implementation |
-| `scripts/database/` | SQL type checks, diagnostics, SQLite→PostgreSQL copy |
-| `scripts/worker/` | Native battle worker preparation and image smoke test |
-| `scripts/docker/` | Container entrypoint, health check, image build helpers |
-| `scripts/performance/` | HTTP latency measurement |
+| Path                         | Contents                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `src/api/`                   | Request handlers by area: account, gameplay, battle, community, GM, system |
+| `src/models/`, `src/tables/` | Response types and game-table loading                                      |
+| `migrations/`                | PostgreSQL schema, triggers and SQL functions, applied at startup          |
+| `tests/`                     | Integration tests and their fixtures                                       |
+| `gm.py`                      | GM command-line tool                                                       |
+| `scripts/local/`             | `start_server.bat` implementation                                          |
+| `scripts/database/`          | SQL type checks, diagnostics, SQLite→PostgreSQL copy                       |
+| `scripts/worker/`            | Native battle worker preparation and image smoke test                      |
+| `scripts/docker/`            | Container entrypoint, health check, image build helpers                    |
+| `scripts/performance/`       | HTTP latency measurement                                                   |
 
 The server also reads `../tables/` (game tables) and `../config/`.
 
@@ -41,10 +41,10 @@ start_server.bat
 It builds the release server, starts PostgreSQL in Docker, and runs two
 processes until you close the window or press Ctrl+C:
 
-| Service | Address |
-| --- | --- |
-| Game | `http://127.0.0.1:8080` |
-| GM (only when `SPRK_GM_KEY` is set) | `http://127.0.0.1:8082` |
+| Service                             | Address                                              |
+| ----------------------------------- | ---------------------------------------------------- |
+| Game                                | `http://127.0.0.1:8080`                              |
+| GM (only when `SPRK_GM_KEY` is set) | `http://127.0.0.1:8082`                              |
 
 Before the first start:
 
@@ -55,7 +55,8 @@ Before the first start:
   local copy and never replace existing local releases. Set
   `SPRK_UPDATES_GITHUB_REPO` (default `faberuser/sprk`) to use a fork.
 
-  Without the project's signing key this release is unsigned.
+    Without the project's signing key this release is unsigned.
+
 - **Optional settings.** Copy `.env.example` to `.env`. The script reads
   `SPRK_GM_KEY`, `DATABASE_URL`, `SPRK_LOCAL_DB_PORT` and
   `SPRK_UPDATES_GITHUB_REPO` from it.
@@ -82,14 +83,14 @@ DATABASE_URL=postgres://postgres:dev@127.0.0.1:5432/postgres GAME_TABLES_PATH=ta
 At startup the server applies `migrations/`, then listens on
 `http://0.0.0.0:8080`. Main settings:
 
-| Variable | Meaning |
-| --- | --- |
-| `DATABASE_URL` | Game database (required in `game` and `all` modes) |
-| `DATABASE_MIGRATION_URL` | Owner role for migrations; defaults to `DATABASE_URL` |
-| `PORT` | HTTP port, default 8080 |
-| `GAME_TABLES_PATH` | Game tables directory |
-| `SPRK_GM_KEY`, `SPRK_GM_BIND` | GM access key and listener address |
-| `RUST_LOG` | Log filter, for example `info,tower_http=debug` |
+| Variable                      | Meaning                                                    |
+| ----------------------------- | ---------------------------------------------------------- |
+| `DATABASE_URL`                | Game database (required in `game` and `all` modes)         |
+| `DATABASE_MIGRATION_URL`      | Owner role for migrations; defaults to `DATABASE_URL`      |
+| `PORT`                        | HTTP port, default 8080                                    |
+| `GAME_TABLES_PATH`            | Game tables directory                                      |
+| `SPRK_GM_KEY`, `SPRK_GM_BIND` | GM access key and listener address                         |
+| `RUST_LOG`                    | Log filter, for example `info,tower_http=debug`            |
 
 `start_server.bat` (`scripts/local/start_local_server.ps1`) shows a complete
 local configuration; `.env.example` and `docker-compose.yml` show the hosted one.
