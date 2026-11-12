@@ -126,8 +126,8 @@ listener stays on loopback port 8082; never expose it.
 
 More detail:
 
-- [The PostgreSQL guide](docs/postgresql-migration.md): backups, restores and
-  database settings.
+- [The database guide](docs/database-diagnostics.md): backups, restores,
+  settings and diagnostics.
 
 ## Contributing
 
