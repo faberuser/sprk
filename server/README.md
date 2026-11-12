@@ -51,10 +51,14 @@ Before the first start:
 - **Database.** Nothing to do: unless `DATABASE_URL` is set, the script runs
   PostgreSQL in the Docker container `sprk-postgres-local` on `127.0.0.1:54320`,
   with its data in the volume of the same name.
+- Later starts reuse the
+  local copy and never replace existing local releases. Set
+  `SPRK_UPDATES_GITHUB_REPO` (default `faberuser/sprk`) to use a fork.
 
   Without the project's signing key this release is unsigned.
 - **Optional settings.** Copy `.env.example` to `.env`. The script reads
-  `SPRK_GM_KEY`, `DATABASE_URL` and `SPRK_LOCAL_DB_PORT` from it.
+  `SPRK_GM_KEY`, `DATABASE_URL`, `SPRK_LOCAL_DB_PORT` and
+  `SPRK_UPDATES_GITHUB_REPO` from it.
 
 Useful database commands:
 

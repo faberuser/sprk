@@ -233,7 +233,6 @@ uploaded by hand.
 | [docs/database-diagnostics.md](docs/database-diagnostics.md) | PostgreSQL operations and performance |
 | [docs/scripts.md](docs/scripts.md) | Every script and its purpose |
 | [docs/damage-formula.md](docs/damage-formula.md) | Combat damage calculation |
-| [docs/illustration-ai-custom-model.md](docs/illustration-ai-custom-model.md) | Custom illustration upscaling models |
 
 ## Credits
 
