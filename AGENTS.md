@@ -1,6 +1,8 @@
-# SPRK development instructions
+# SPRK agent instructions
 
-## Repository layout
+Read this before changing anything.
+
+## Orientation
 
 Run every command from the
 repository root.
@@ -8,44 +10,58 @@ repository root.
 | Path | Contents |
 | --- | --- |
 | `server/` | Rust server (`src/`), PostgreSQL `migrations/`, `tests/`, `gm.py`, `scripts/` |
-| `tables/`, `config/` | Server game tables and shared configuration |
-| `docs/`, `Dockerfile*`, `docker-compose.yml` | Documentation, CI and container orchestration |
+| `docs/`, `Dockerfile*`, `docker-compose.yml` | Guides, CI and containers ([scripts inventory](docs/scripts.md)) |
 
-It holds the Unity player and assets, which are
-never source: only `Assembly-CSharp.dll` and `Sprk*.dll` are built here.
+Folders outside the repository:
 
-## Shell and efficient inspection
+| Path | What it is | Rule |
+| --- | --- | --- |
+| `target/`, `artifacts/` | Generated builds and test runs (ignored) | Safe to regenerate |
 
-- On Windows, prefer Git Bash when available for routine repository navigation,
-  `git`, `rg`, and text inspection. On Linux/macOS, use the available native shell.
-  Start Bash without profiles where possible
-  (`--noprofile --norc`) to avoid prompt noise. If the command tool cannot select
-  Git Bash directly, invoke that executable from PowerShell; for complex commands,
-  pipe a literal here-string to `bash.exe --noprofile --norc -s` to avoid nested
-  quoting and unintended PowerShell expansion.
-- Use repository-relative paths where possible. Use `cygpath` when path
-  conversion is needed and quote paths containing spaces or apostrophes.
-  When invoking native Windows tools, use the path format they expect; Git Bash
-  is not a Linux environment. Fall back to PowerShell when path conversion or
-  native-tool compatibility makes it simpler.
-- Use PowerShell for existing `.ps1` workflows, Windows services/process APIs,
-  and Windows-specific administration. For deletion or moving files on Windows,
-  use native PowerShell cmdlets with `-LiteralPath`; verify resolved targets
-  before recursive operations. Keep each file operation within one shell.
-- Reduce tool output: search scoped paths with `rg`, list candidate files before
-  reading them, and return relevant line ranges or matches.
+The Unity player, assets and tables are never source.
 
-## Database performance and diagnostics
+## Ground rules
 
-When given a game log, a database dump, a diagnostics report or a slow, failing
-or locking server, follow [the database guide](docs/database-diagnostics.md):
-handle the files as player data, load dumps only into a scratch container, run
-`server/scripts/database/db_diagnostics.py`, and fix the cause in server code with a
-regression test and before/after numbers.
+- Never regenerate it by decompiling a
+  DLL, and never patch a compiled DLL.
+- Never print or commit private keys, `.env` secrets, player databases or
+  game assets. Never rotate keys to bypass a problem.
+- Never edit an applied file in `server/migrations/`; add a new migration.
+- Pushes to `main` deploy to the public server. Never push or merge to `main`
+  unless the user explicitly asks for that step.
+- Keep existing releases, backups and unrelated work. Report blockers plainly
+  instead of working around a deliberate restriction.
+
+## Shell and inspection
+
+- On Windows, prefer Git Bash for navigation, `git`, `rg` and text inspection. Start it with `--noprofile --norc`. If the command tool cannot select
+  Git Bash, pipe a literal here-string to `bash.exe --noprofile --norc -s` from
+  PowerShell. On Linux/macOS, use the native shell.
+- Use repository-relative paths. Discover the game and other folders from the
+  workspace or configuration; do not assume a drive letter. Quote paths: game
+  paths contain spaces and an apostrophe (`Player's Game_Data`). Use `cygpath` when
+  native Windows tools need Windows paths.
+- Use PowerShell for `.ps1` workflows, Windows process/service APIs, and for
+  deleting or moving files (`-LiteralPath`, after checking the resolved target).
+  Never delete recursively through a junction: the sandbox links to the real
+  game's assets.
+- Keep output small.
+
+## Server work
+
+- Build and test from the root: `cargo build`, and
+  `SPRK_TEST_POSTGRES_URL=<server with CREATEDB> cargo test --locked`
+  (see [server/README.md](server/README.md)). Add a regression test for each fix.
+- The local stack is `start_server.bat` (database in the Docker container
+  `sprk-postgres-local`, game on 8080, updates on 8081, GM on 8082).
+- For a game log, database dump, diagnostics report or a slow, failing or
+  locking server, follow [the database guide](docs/database-diagnostics.md):
+  treat the files as player data, load dumps only into a scratch container,
+  run `server/scripts/database/db_diagnostics.py`, and fix the cause in server
+  code with a regression test and before/after numbers.
+- Keep such
+  lists plain initializers and run those tests after changing either side.
 
 ## Development and deployment
 
-- The normal deployment path is commit to `development`, PR, then merge to
-  `main`.
-  No routine SFTP upload or SSH deployment step is needed. A local signed release
-  alone does not publish a GitHub release or deploy the host.
+- Flow: commit to `development`, open a PR into `main`, merge. Nothing is uploaded by hand. A local release is not a deployment.
