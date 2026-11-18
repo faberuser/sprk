@@ -9,7 +9,7 @@ repository root.
 
 | Path | Contents |
 | --- | --- |
-| `server/` | Rust server (`src/`), PostgreSQL `migrations/`, `tests/`, `gm.py`, `scripts/` |
+| `server/` | Rust server (`src/`), PostgreSQL `migrations/`, `tests/`, game `tables/`, `gm.py`, `scripts/` |
 | `docs/`, `Dockerfile*`, `docker-compose.yml` | Guides, CI and containers ([scripts inventory](docs/scripts.md)) |
 
 Folders outside the repository:
