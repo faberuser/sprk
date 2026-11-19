@@ -180,7 +180,6 @@ from an existing game folder or the pinned release.
 | Path                                                                      | Contents                                                             |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [`server/`](server/README.md)                                             | Rust server, PostgreSQL migrations, tests, GM CLI and server scripts |
-| `tables/`                                                                 | Game tables the server loads                                         |
 | `docs/`                                                                   | Guides: updates, CI, database, automation and more                   |
 | `Dockerfile`, `Dockerfile.tests`, `docker-bake.hcl`, `docker-compose.yml` | Server image, test image and the Compose stack                       |
 | `start_server.bat`                                                        | Local Windows development server                                     |
@@ -233,6 +232,7 @@ uploaded by hand.
 
 | Guide                                                          | Topic                                            |
 | -------------------------------------------------------------- | ------------------------------------------------ |
+| [docs/android.md](docs/android.md)                             | Android build: open work                         |
 | [docs/database-diagnostics.md](docs/database-diagnostics.md)   | PostgreSQL operations and performance            |
 | [docs/scripts.md](docs/scripts.md)                             | Every script and its purpose                     |
 | [docs/damage-formula.md](docs/damage-formula.md)               | Combat damage calculation                        |
