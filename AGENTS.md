@@ -16,6 +16,7 @@ Folders outside the repository:
 
 | Path | What it is | Rule |
 | --- | --- | --- |
+| `../sprk-apk` | Pinned original Android inputs: the original 4.88.8 APK and `Assetbundle/` (original Android bundles) | Read only; game content, never commit |
 | `target/`, `artifacts/` | Generated builds and test runs (ignored) | Safe to regenerate |
 
 The Unity player, assets and tables are never source.
