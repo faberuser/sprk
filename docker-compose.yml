@@ -60,6 +60,10 @@ services:
       PORT: "8080"
       SPRK_UPDATES_DIR: /client-updates
       SPRK_UPDATES_PUBLIC_KEY: ${SPRK_UPDATES_PUBLIC_KEY:-}
+      # Download bandwidth cap (Mbit/s, shared fairly per player) and the proxy's
+      # client-IP header; see .env.example. Empty: unlimited.
+      SPRK_UPDATES_MAX_MBPS: ${SPRK_UPDATES_MAX_MBPS:-}
+      SPRK_UPDATES_CLIENT_IP_HEADER: ${SPRK_UPDATES_CLIENT_IP_HEADER:-}
     ports:
       - "${SPRK_UPDATE_PORT:-8081}:8080"
     volumes:
