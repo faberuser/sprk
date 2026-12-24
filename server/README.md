@@ -1,7 +1,7 @@
 # SPRK server
 
-The game server: a single Rust binary, `sprk-server`, backed by PostgreSQL. Players don't need
-anything here; they use the Docker image (see the [root README](../README.md)).
+The game server: a single Rust binary, `sprk-server`, backed by PostgreSQL.
+To only run it, use the Docker image (see the [root README](../README.md)).
 
 Run every command from the repository root. The root `Cargo.toml` is a
 workspace containing this package, so builds go to the shared `target/`.
@@ -51,12 +51,6 @@ Before the first start:
 - **Database.** Nothing to do: unless `DATABASE_URL` is set, the script runs
   PostgreSQL in the Docker container `sprk-postgres-local` on `127.0.0.1:54320`,
   with its data in the volume of the same name.
-- Later starts reuse the
-  local copy and never replace existing local releases. Set
-  `SPRK_UPDATES_GITHUB_REPO` (default `faberuser/sprk`) to use a fork.
-
-    Without the project's signing key this release is unsigned.
-
 - **Optional settings.** Copy `.env.example` to `.env`. The script reads
   `SPRK_GM_KEY`, `DATABASE_URL`, `SPRK_LOCAL_DB_PORT` and
   `SPRK_UPDATES_GITHUB_REPO` from it.
@@ -224,17 +218,17 @@ again.
 
 How it works: queries that show a name select
 `sprk_display_nick(account_id, nick)` (migration `0018_name_tags.sql`). For
-tagged players it prefixes the nick with an invisible marker. It fetches each tag's look from `/sprk/name_tag/get`. Player input is
+tagged players it prefixes the nick with an invisible marker. The game fetches each tag's look from `/sprk/name_tag/get`. Player input is
 stripped of marker characters, so tags cannot be faked. A new query that
 shows a player's name must select `sprk_display_nick` rather than the raw
 `nick`.
 
 ## Docker image
 
+CI builds the image. To try the Compose stack with your own build, prepare
+`build-input/worker` with `server/scripts/worker/linux_worker.py`, then:
+
 ```bash
 docker build -t sprk-server:local .
 SPRK_IMAGE=sprk-server:local docker compose up -d --pull never
 ```
-
-Database operations, backups and performance work are covered in
-[the database guide](../docs/database-diagnostics.md).

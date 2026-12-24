@@ -247,7 +247,8 @@ is linear to 22.5% and caps at 45%, so a block reduces damage by 50% to 95%.
 
 `AttackPower` is the attacker's P./M. damage increase. `DefensePower` is the
 target's "P./M. DMG Reduction", which can be ignored with
-`IgnoreDefensePower` flags. Neither has a curve in the current tables.
+`IgnoreDefensePower` flags. Neither has a curve in the current tables. The
+constant `DefenceMaxReducePower = 900` exists but is **not used**.
 
 Two more constants exist but have no effect in the current data:
 

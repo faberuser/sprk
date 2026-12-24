@@ -4,13 +4,12 @@ Read this before changing anything.
 
 ## Orientation
 
-Run every command from the
-repository root.
+Run every command from the repository root.
 
 | Path | Contents |
 | --- | --- |
 | `server/` | Rust server (`src/`), PostgreSQL `migrations/`, `tests/`, game `tables/`, `gm.py`, `scripts/` |
-| `docs/`, `Dockerfile*`, `docker-compose.yml` | Guides, CI and containers ([scripts inventory](docs/scripts.md)) |
+| `docs/`, `Dockerfile*`, `docker-compose.yml` | Damage formula and containers |
 
 Folders outside the repository:
 
@@ -23,8 +22,8 @@ The Unity player, assets and tables are never source.
 
 ## Ground rules
 
-- Change behavior there; never patch a
-  compiled DLL.
+- Never test against the public server; use the local one.
+- Never delete or edit the game folders next to this repository.
 - Never print or commit private keys, `.env` secrets, player databases or
   game assets. Never rotate keys to bypass a problem.
 - Never edit an applied file in `server/migrations/`; add a new migration.
@@ -56,13 +55,11 @@ The Unity player, assets and tables are never source.
 - The local stack is `start_server.bat` (database in the Docker container
   `sprk-postgres-local`, game on 8080, updates on 8081, GM on 8082).
 - For a game log, database dump, diagnostics report or a slow, failing or
-  locking server, follow [the database guide](docs/database-diagnostics.md):
-  treat the files as player data, load dumps only into a scratch container,
+  locking server, treat the files as player data, load dumps only into a scratch container,
   run `server/scripts/database/db_diagnostics.py`, and fix the cause in server
   code with a regression test and before/after numbers.
-- Keep such
-  lists plain initializers and run those tests after changing either side.
 
 ## Development and deployment
 
-- Flow: commit to `development`, open a PR into `main`, merge. Nothing is uploaded by hand. A local release is not a deployment.
+- Flow: commit to `development`, open a PR into `main`, merge. The merge
+  builds the server image and redeploys the public server.
