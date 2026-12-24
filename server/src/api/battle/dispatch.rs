@@ -14,7 +14,7 @@ fn dispatch_raid<'a>(s: &'a AppState, d: &Value) -> Result<Option<&'a Value>> {
             && n(raid, "DungeonIndex") == n(d, "DungeonIndex")
             && n(raid, "Type") == kind
             && raid["IsOnlineSingle"] == false
-            // The client lists canonical Field Raids 31-34/41-44. Legacy
+            // The game lists canonical Field Raids 31-34/41-44. Legacy
             // boss-name aliases 21-24/121-124 share these same dungeons.
             && (kind != 13 || matches!(n(raid,"ClearRaidIndex"),31..=34))
             // Dragon and restored field stages use earned progression checks
@@ -157,7 +157,7 @@ async fn simulation_result(db: &mut PgConnection, a: i64, r: &Request) -> Result
     }
     if previous.is_none_or(|old| outcomes.len() > old.len()) {
         let total: i64 = times.iter().sum();
-        // Progressive clients start the clock at dispatch entry, rather than
+        // Progressive players start the clock at dispatch entry, rather than
         // restarting it after every upload or after all repeats are simulated.
         let start = if progressive { n(&info, "StartTimestamp") } else { now() };
         let average = (total / outcomes.len() as i64).max(1);
@@ -179,7 +179,7 @@ async fn simulation_result(db: &mut PgConnection, a: i64, r: &Request) -> Result
 }
 pub(super) async fn snapshot(db: &mut PgConnection, a: i64) -> Result<Vec<Value>> {
     let mut runs = list(db, a, "dispatch").await?;
-    // Native clients reserve every hero present in this snapshot, regardless of
+    // Native players reserve every hero present in this snapshot, regardless of
     // state. Keep terminal records in storage for duplicate-request protection.
     runs.retain(|run| !matches!(run["State"].as_str(), Some("Complete" | "Cancel")));
     for run in &mut runs {
@@ -195,7 +195,7 @@ pub(super) async fn snapshot(db: &mut PgConnection, a: i64) -> Result<Vec<Value>
         }
         // Server-only: the worker's battle snapshot (~100 KB per job), and the
         // settlement reply that earlier builds stored (up to 2.9 MB; dropped by
-        // migration 0015). No client reads them, and SprkDispatch polls this
+        // migration 0015). No game reads them, and SprkDispatch polls this
         // list every 3 s while a job runs.
         if let Some(run) = run.as_object_mut() {
             run.remove("SimulationSnapshot");
@@ -607,7 +607,7 @@ async fn sweep_stages(db:&mut PgConnection,s:&AppState,a:i64,r:&Request,count:i6
 }
 
 // Freeze the roster and combat buffs before the player disconnects or changes gear.
-/// Auto-battle skill rules chosen in Hero Info (SPRK client), frozen on the job for the native
+/// Auto-battle skill rules chosen in Hero Info (SPRK game), frozen on the job for the native
 /// worker. Only heroes in the dispatched party and values inside the 5-slot, 3-bit encoding pass.
 /// Unity escapes string fields once more than the form decoding removes, so accept both forms.
 pub(super) fn skill_rules(raw: &str, party: &[i64]) -> serde_json::Map<String, Value> {

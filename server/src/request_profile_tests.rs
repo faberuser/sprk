@@ -6,7 +6,7 @@
 //! Run from `server/` (it loads `tables/`, as `cargo test` does). Each line of the file is
 //! `<path> <form fields>` (the SessionKey is added); `#` starts a comment. Every
 //! request goes through the full game router and middleware, and acknowledges
-//! the progression, section and catalog tokens as the client does. With a
+//! the progression, section and catalog tokens as the game does. With a
 //! superuser URL it also reports the statements each request ran.
 //! `SPRK_PROFILE_LOG=sqlx::query=debug` adds a timeline of every statement.
 //! `SPRK_PROFILE_EXPIRE=1` expires the progression snapshot before each request,
@@ -50,7 +50,7 @@ async fn profile_requests() {
         // Leave only the measured requests in pg_stat_statements.
         crate::db::query("SELECT pg_stat_statements_reset()").execute(&state.db).await.unwrap();
     }
-    // Tokens the client echoes back (header name -> value).
+    // Tokens the game echoes back (header name -> value).
     let mut acks = std::collections::BTreeMap::<&str, String>::new();
     let requests: Vec<(&str, &str)> = lines.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#'))
         .map(|line| line.split_once(char::is_whitespace).unwrap_or((line, ""))).collect();

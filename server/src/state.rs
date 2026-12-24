@@ -7,14 +7,14 @@ use std::sync::Arc;
 #[derive(Clone, Debug)]
 pub struct SessionInfo {
     pub account_id: i64,
-    /// Last quest records delivered to this client; reserved quest fields are events.
+    /// Last quest records delivered to this game; reserved quest fields are events.
     pub(crate) delivered_sub_quests: Arc<std::sync::Mutex<std::collections::BTreeMap<i64, serde_json::Value>>>,
     pub(crate) progression_cache: Arc<tokio::sync::Mutex<Option<crate::api::progression::cache::Snapshot>>>,
     pub(crate) equipment_revision: Arc<std::sync::Mutex<Option<(i64, usize)>>>,
     /// Section tokens for snapshots the login reply already delivered. Used
-    /// only until the client acknowledges or receives that section again.
+    /// only until the game acknowledges or receives that section again.
     pub(crate) login_sections: Arc<std::sync::Mutex<std::collections::BTreeMap<String, String>>>,
-    /// Achievement lists recently delivered to this client, for sending only
+    /// Achievement lists recently delivered to this game, for sending only
     /// the entries that changed since the one it holds.
     pub(crate) delivered_achievements: Arc<std::sync::Mutex<crate::api::progression::notifications::DeliveredAchievements>>,
     #[allow(dead_code)]

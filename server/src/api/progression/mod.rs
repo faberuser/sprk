@@ -528,7 +528,7 @@ async fn execute(
                 }
                 let (value, target) = view.achievement(state, row);
                 // Completing these server-validated battles proves access to
-                // their native menus. Their client System predicates are not
+                // their native menus. Their game System predicates are not
                 // general server conditions; do not reject an earned reward
                 // solely because its exact menu predicate is unknown.
                 let battle_access = value >= target && (view.history_proves_access(row) ||

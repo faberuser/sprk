@@ -3,7 +3,7 @@
 //!
 //! The bandwidth limiter (`throttle`) splits the rate fairly but lets every
 //! player in, and the game's patch downloader opens 30 connections per player
-//! (the launcher 4). This queue keeps the server's load bounded instead:
+//! (the updater 4). This queue keeps the server's load bounded instead:
 //!
 //! - `SPRK_UPDATES_MAX_CLIENTS`: players downloading at once. Requests from
 //!   other players wait, first come first served, until one of them finishes.
@@ -13,7 +13,7 @@
 //!   once; its other requests wait for one of them to end. With the bandwidth
 //!   limiter on, a player's total speed stays the same.
 //!
-//! A waiting request receives no response yet, which neither client treats as
+//! A waiting request receives no response yet, which neither the game nor the updater treats as
 //! an error. The game, however, gives up on a file after 300 seconds (waiting
 //! included) and stops the whole download after three failures, so a request
 //! never waits longer than `SPRK_UPDATES_QUEUE_MAX_WAIT_SECONDS` (default 120)
@@ -122,7 +122,7 @@ pub(super) fn layer(router: Router, config: Config) -> Router {
         max_connections_per_client = ?config.max_connections_per_client,
         max_wait_seconds = config.max_wait.as_secs(),
         client_ip_header = ?config.client_ip_header,
-        "Queueing client update downloads"
+        "Queueing game update downloads"
     );
     router.layer(middleware::from_fn_with_state(Queue::new(config), queue))
 }
@@ -338,7 +338,7 @@ async fn queue(State(queue): State<Queue>, request: Request, next: Next) -> Resp
     let key = client_key(queue.0.config.client_ip_header.as_ref(), &request);
     let admission = queue.admit(key).await;
     let response = next.run(request).await;
-    // The slot is held until the body has been sent or the client goes away.
+    // The slot is held until the body has been sent or the player goes away.
     let (parts, body) = response.into_parts();
     let body = body.into_data_stream().map(move |chunk| {
         let _held = &admission;
@@ -449,7 +449,7 @@ mod tests {
         pass(1.0).await;
         let c = spawn(&queue, "c");
         pass(1.0).await;
-        b.abort(); // the request timed out; the client retries a second later
+        b.abort(); // the request timed out; the player retries a second later
         pass(1.0).await;
         let b = spawn(&queue, "b");
         pass(1.0).await;

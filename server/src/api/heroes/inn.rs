@@ -56,7 +56,7 @@ pub struct RequestNewFriendlyHeroRequest {
     pub session_key: Option<String>,
 }
 
-/// Result types for RequestNewFriendlyHero (client expects string names)
+/// Result types for RequestNewFriendlyHero (the game expects string names)
 #[derive(Debug, Clone, Copy)]
 #[allow(dead_code)]
 pub enum RequestNewFriendlyHeroResult {
@@ -150,7 +150,7 @@ pub async fn request_new_friendly_hero(
             .join(",");
 
         // HeroIndex tracks recruitment. An owned visitor belongs only in the
-        // portrait list, otherwise the native client continually requests resets.
+        // portrait list, otherwise the native game continually requests resets.
         let first_hero = selected_heroes.iter().copied().find(|id| available_heroes.contains(id)).unwrap_or(0);
 
         // Insert new record
@@ -255,8 +255,8 @@ pub struct DoHeroFriendlyRequest {
     pub session_id: Option<String>,
     #[serde(rename = "SessionKey")]
     pub session_key: Option<String>,
-    pub hero_index: Option<String>,  // Client sends as string
-    pub action: Option<String>,       // Client sends enum name as string (e.g., "Greeting", "Conversation", "Gift")
+    pub hero_index: Option<String>,  // The game sends as string
+    pub action: Option<String>,       // The game sends enum name as string (e.g., "Greeting", "Conversation", "Gift")
 }
 
 /// Parse action string to FriendlyActionType
@@ -282,7 +282,7 @@ fn parse_action_string(action: &str) -> FriendlyActionType {
     }
 }
 
-/// Result types for DoHeroFriendly (client expects string names)
+/// Result types for DoHeroFriendly (the game expects string names)
 #[derive(Debug, Clone, Copy)]
 #[allow(dead_code)]
 pub enum DoHeroFriendlyResult {
@@ -445,7 +445,7 @@ pub struct ChangeRecruitHeroRequest {
     pub hero_index: Option<i32>,
 }
 
-/// Result types for ChangeRecruitHero (client expects string names)
+/// Result types for ChangeRecruitHero (the game expects string names)
 #[derive(Debug, Clone, Copy)]
 #[allow(dead_code)]
 pub enum ChangeRecruitHeroResult {
@@ -724,7 +724,7 @@ pub struct RequestHeroInnRouletteRequest {
     pub session_id: Option<String>,
     #[serde(rename = "SessionKey")]
     pub session_key: Option<String>,
-    pub roulette_index: Option<String>,  // Client sends as string
+    pub roulette_index: Option<String>,  // The game sends as string
 }
 
 #[derive(Debug, Serialize)]
@@ -827,7 +827,7 @@ pub struct GiveRewardHeroInnRouletteRequest {
     pub session_id: Option<String>,
     #[serde(rename = "SessionKey")]
     pub session_key: Option<String>,
-    pub roulette_index: Option<String>,  // Client sends as string
+    pub roulette_index: Option<String>,  // The game sends as string
 }
 
 #[derive(Debug, Serialize)]
@@ -957,7 +957,7 @@ async fn spin_roulette(state:AppState,req:GiveRewardHeroInnRouletteRequest,winni
                 new_daily_acc_value:crate::api::inventory::item::n(&result,"NewDailyAccValue").clamp(0,i32::MAX as i64) as i32,
             });
         } else {
-            // Keep the Field/Value pairs: for Gem the native client reads
+            // Keep the Field/Value pairs: for Gem the native game reads
             // NewSysGem/NewPayGem from them and shows 0 rubies without them.
             let field=|k:&str|result[k].as_str().map(str::to_owned);
             let value=|k:&str|result[k].as_i64();
@@ -974,7 +974,7 @@ async fn spin_roulette(state:AppState,req:GiveRewardHeroInnRouletteRequest,winni
         max_count: max_spins,
     };
 
-    // Section is already 1-based (1-8) for the client
+    // Section is already 1-based (1-8) for the game
     let response = GiveRewardHeroInnRouletteResponse {
         base_result: "Success".to_string(),
         result: "Success".to_string(),

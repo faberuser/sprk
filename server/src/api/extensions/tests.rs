@@ -691,7 +691,7 @@ async fn team_buff_unlocks_follow_level_up_in_native_response_once() {
 }
 #[tokio::test]
 async fn punishment_rune_crafting_equipping_preservation_and_break_are_atomic() {
-    // The game sends repeated WWWForm fields; API clients also use JSON arrays.
+    // The game sends repeated WWWForm fields; API callers also use JSON arrays.
     for native_form in [false, true] {
         let (s, u) = setup().await;
         let a = u.user_info.account_id;
@@ -1018,7 +1018,7 @@ async fn multiple_accessories_persist_remove_individually_and_reset_together() {
 }
 
 #[tokio::test]
-async fn premium_accessory_client_quotes_and_buy_all_are_atomic() {
+async fn premium_accessory_game_quotes_and_buy_all_are_atomic() {
     let (s, u) = setup().await;
     let account = u.user_info.account_id;
     let buy_args = |indices: &[i64], price: i64| {
@@ -1030,7 +1030,7 @@ async fn premium_accessory_client_quotes_and_buy_all_are_atomic() {
         let wire = urlencoding::encode(&escaped);
         format!("HeroIndex=1&CostumeIndex=0&HairCostumeIndex=0&WeaponCostumeIndex=0&HideUniqueWeapon=0&BuyGold=0&BuyGem={price}&AccessoryCostumePositionInfo={wire}")
     };
-    // The native client quotes 10,000 for the Flame of Fighting Spirit head accessory.
+    // The native game quotes 10,000 for the Flame of Fighting Spirit head accessory.
     let first = call(&s, &u, "hero/buy_customizing_costumes", &buy_args(&[3901811], 10000)).await;
     assert_eq!(first["Result"], "Success", "{first}");
     assert_eq!(crate::db::query_scalar::<i64>("SELECT gem FROM user_info WHERE account_id=$1")
@@ -1674,7 +1674,7 @@ async fn reforge_until_targets_an_owned_stat_only_on_its_own_unmaxed_line() {
 }
 
 #[tokio::test]
-async fn reforge_preserves_large_ruby_balances_in_client_currency_updates() {
+async fn reforge_preserves_large_ruby_balances_in_game_currency_updates() {
     let (mut s, u) = setup().await;
     let a = u.user_info.account_id;
     let original_pool = s.tables.inventory.option_groups[&11].clone();
@@ -1709,11 +1709,11 @@ async fn reforge_preserves_large_ruby_balances_in_client_currency_updates() {
             let expected_free = free - free.min(cost);
             let expected_paid = paid - (cost - free.min(cost));
             if cost == 0 {
-                assert!(out["CurrencyResult"].is_null(), "coupon rolls must not reset the client balance: {out}");
+                assert!(out["CurrencyResult"].is_null(), "coupon rolls must not reset the game balance: {out}");
             } else {
                 let currency = &out["CurrencyResult"];
                 // UserManager.Apply(CurrencyResultInfo3) reads these named fields,
-                // not NewValue. Missing fields silently display zero in the client.
+                // not NewValue. Missing fields silently display zero in the game.
                 assert_eq!(currency["CurrencyType"], "Gem");
                 assert_eq!(currency["AddValue"], -cost);
                 assert_eq!(currency["NewValue"], expected_free + expected_paid);
@@ -3218,7 +3218,7 @@ async fn native_equipment_grind_single_and_batch_persist_rewards_and_removal() {
 
 #[tokio::test]
 async fn grinding_a_full_expanded_bag_succeeds_in_one_request() {
-    // The client grinds every selected piece in one request; above 1000 the
+    // The game grinds every selected piece in one request; above 1000 the
     // server answered Fail, shown as a generic network error.
     let (s,u)=setup().await;
     let a=u.user_info.account_id;
@@ -3560,7 +3560,7 @@ async fn technomagic_restoration_preserves_equipped_hero_for_locked_and_unlocked
             .bind(eq.slot_index).bind(a).execute(&s.db).await.unwrap();
         let result = call(&s, &u, "upgrade_equip_tier", &format!("EquipItemSlotIndex={}", eq.slot_index)).await;
         assert_eq!(result["Result"], "Success", "{result}");
-        assert_eq!(result["EquipHeroIndex"], 1, "The native client unequips the item unless its owner is returned");
+        assert_eq!(result["EquipHeroIndex"], 1, "The native game unequips the item unless its owner is returned");
         let login = user::test_login(State(s.clone()), Bytes::from_static(b"LoginId=extensions-test")).await.unwrap().0;
         let hero = login.heroes.iter().find(|h| h.hero_index==1).unwrap();
         assert_eq!(hero.equip_item_slot_index_2, eq.slot_index);
@@ -3922,7 +3922,7 @@ async fn legend_costume_forces_basic_weapon_and_hair_on_every_equip_path() {
     }};
     let showing_unique = json!({"CostumeIndex":normal,"HideUniqueWeapon":0,"WeaponCostumeIndex":0,"HairCostumeIndex":0});
 
-    // Dressing Room Apply, exactly as the native client sends it.
+    // Dressing Room Apply, exactly as the native game sends it.
     save(showing_unique.clone()).await;
     let r = call(&s, &u, "hero/buy_customizing_costumes", &format!(
         "HeroIndex={jane}&CostumeIndex={legend}&HairCostumeIndex=0&WeaponCostumeIndex=0&HideUniqueWeapon=0&BuyGold=0&BuyGem=0")).await;

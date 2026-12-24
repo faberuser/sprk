@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// Base result types matching the client's BaseResultType enum
+/// Base result types matching the game's BaseResultType enum
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default)]
 #[repr(i32)]
 pub enum BaseResultType {

@@ -27,8 +27,7 @@ The Unity player, assets and tables are never source.
 - Never print or commit private keys, `.env` secrets, player databases or
   game assets. Never rotate keys to bypass a problem.
 - Never edit an applied file in `server/migrations/`; add a new migration.
-- Pushes to `main` deploy to the public server. Never push or merge to `main`
-  unless the user explicitly asks for that step.
+- Never push or merge to `main` unless the user explicitly asks for that step.
 - Keep existing releases, backups and unrelated work. Report blockers plainly
   instead of working around a deliberate restriction.
 
@@ -61,5 +60,4 @@ The Unity player, assets and tables are never source.
 
 ## Development and deployment
 
-- Flow: commit to `development`, open a PR into `main`, merge. The merge
-  builds the server image and redeploys the public server.
+- Flow: commit to `development`, open a PR into `main`, merge. Build and deploy separately.

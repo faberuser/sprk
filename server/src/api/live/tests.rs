@@ -210,7 +210,7 @@ async fn free_shop_packages_are_once_daily_and_restore_after_reset() {
     for currency in ["gold", "gem", "mileage"] {
         assert_eq!(balance(&s, &u, currency).await, 0);
     }
-    // A client cannot turn an ordinary paid package into a free purchase.
+    // A game cannot turn an ordinary paid package into a free purchase.
     let paid = call(&s, &u, "shop/buy_payshop_product", "Index=3093009&Price=0").await;
     assert_ne!(paid["Result"], "Success");
 }

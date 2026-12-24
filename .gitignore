@@ -39,8 +39,6 @@ target
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
-# Release tooling is source, not .NET build output.
-!/client/scripts/release/
 x64/
 x86/
 [Ww][Ii][Nn]32/
@@ -87,11 +85,11 @@ nunit-*.xml
 
 __pycache__/
 
-# Published client binaries and release manifests are deployment data.
+# Published game binaries and release manifests are deployment data.
 /client-updates/
 /update-signing/
 *.pem
-!config/client-update-public.pem
+!config/update-public.pem
 
 gm_config.json
 players.csv

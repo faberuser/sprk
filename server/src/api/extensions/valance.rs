@@ -151,8 +151,8 @@ pub(super) async fn execute(
             if eq.star < 0 || eq.star as i64 >= max_star {
                 return Err(rule("CannotAwakenMore"));
             }
-            // The patched client may request several deterministic TM stars at
-            // once; native clients omit TargetStar and upgrade one star.
+            // The patched game may request several deterministic TM stars at
+            // once; native game versions omit TargetStar and upgrade one star.
             let before = eq.star as i64;
             let target = req.number("TargetStar", before + 1)?;
             if target <= before || target > max_star {
@@ -487,7 +487,7 @@ pub(super) const ENCHANT_PITY_PER_STAT: i64 = 300;
 pub(super) const ENCHANT_UNTIL_MAX_TRIES: i64 = ENCHANT_PITY_PER_STAT * 3;
 
 /// SPRK "enchant until" targets: up to 3 distinct stat types, separated by `_`
-/// (the client form-escapes commas twice, so `,` arrives as a literal `%2c`).
+/// (the game form-escapes commas twice, so `,` arrives as a literal `%2c`).
 fn enchant_targets(req: &Request) -> Result<Vec<i64>> {
     let text = req.text("SprkTargetOptionTypes").replace("%2c", "_").replace("%2C", "_");
     if text.is_empty() {

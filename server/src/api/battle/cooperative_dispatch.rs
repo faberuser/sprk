@@ -559,13 +559,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn offline_dispatch_worker_persists_restarts_and_rejects_client_results() {
+    async fn offline_dispatch_worker_persists_restarts_and_rejects_game_results() {
         let (mut s, u, job) = job().await;
         let a = account(&u);
         let slot = n(&job, "SlotIndex");
         assert_eq!(job["SimulationVersion"], 2);
         // The worker's snapshot has its own row (the job row is rewritten on
-        // every repeat), which names its job; nothing sends it to the client.
+        // every repeat), which names its job; nothing sends it to the game.
         assert!(job.get("SimulationSnapshot").is_none(), "{job}");
         let snapshot = {
             let mut db = s.db.acquire().await.unwrap();

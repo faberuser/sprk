@@ -3,14 +3,14 @@
 //! Updates and the game usually share one upload link. Unlimited downloads fill
 //! it and delay game traffic, and because TCP shares bandwidth per connection,
 //! the game's patch downloader (30 parallel connections) takes almost all of it
-//! from a launcher (4 connections). This limiter caps the total rate
-//! (`SPRK_UPDATES_MAX_MBPS`) and splits it evenly between the clients
+//! from an updater (4 connections). This limiter caps the total rate
+//! (`SPRK_UPDATES_MAX_MBPS`) and splits it evenly between the players
 //! downloading at that moment, however many connections each one opens.
 //!
-//! Clients are told apart by IP address: the peer address, or the first value
+//! Players are told apart by IP address: the peer address, or the first value
 //! of `SPRK_UPDATES_CLIENT_IP_HEADER` (such as `CF-Connecting-IP` or
 //! `X-Forwarded-For`) when a trusted reverse proxy sets it. Behind a proxy
-//! without that header every player looks like one client: the total cap still
+//! without that header every player looks like one player: the total cap still
 //! applies, but the split is per connection again.
 use axum::{
     body::{Body, Bytes},
@@ -30,7 +30,7 @@ use std::{
 
 /// Pieces a response is sent in; smaller pieces keep the rate smooth.
 const PIECE: usize = 16 * 1024;
-/// Burst a client may send after idling, in seconds of its share.
+/// Burst a player may send after idling, in seconds of its share.
 const BURST_SECONDS: f64 = 0.25;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -77,7 +77,7 @@ pub(super) fn layer(router: Router, config: Config) -> Router {
     tracing::info!(
         mbps = config.bytes_per_second * 8.0 / 1_000_000.0,
         client_ip_header = ?config.client_ip_header,
-        "Limiting client update download bandwidth"
+        "Limiting game update download bandwidth"
     );
     router.layer(middleware::from_fn_with_state(Limiter::new(config), limit))
 }
@@ -91,13 +91,13 @@ struct Shared {
 }
 
 struct Client {
-    /// Response bodies currently streaming to this client.
+    /// Response bodies currently streaming to this player.
     downloads: Mutex<usize>,
     bucket: Mutex<Bucket>,
 }
 
 struct Bucket {
-    /// May go negative: a debt the client waits off before its next piece.
+    /// May go negative: a debt the player waits off before its next piece.
     tokens: f64,
     updated: Instant,
 }
@@ -110,7 +110,7 @@ impl Limiter {
         }))
     }
 
-    /// Registers a download; the client counts as active until the guard drops.
+    /// Registers a download; the player counts as active until the guard drops.
     fn start(&self, key: String) -> Download {
         let client = self
             .0
@@ -265,7 +265,7 @@ mod tests {
     }
 
     #[test]
-    fn rate_is_shared_per_client_not_per_connection() {
+    fn rate_is_shared_per_player_not_per_connection() {
         let limiter = Limiter::new(config(8.0));
         let a: Vec<_> = (0..30).map(|_| limiter.start("a".into())).collect();
         assert_eq!(limiter.share(), 1_000_000.0);

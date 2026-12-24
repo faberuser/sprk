@@ -498,7 +498,7 @@ async fn honor_ranking_wire_indices_start_at_zero_in_every_category() {
 }
 
 #[tokio::test]
-async fn arena_service_claim_blocks_client_results_and_callback_retries_do_not_pay_twice() {
+async fn arena_service_claim_blocks_game_results_and_callback_retries_do_not_pay_twice() {
     let (s, u) = setup().await;
     let a = aid(&u);
     crate::db::query("UPDATE user_info SET team_level=60 WHERE account_id=$1")

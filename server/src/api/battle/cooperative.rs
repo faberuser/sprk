@@ -45,7 +45,7 @@ pub(crate) struct BattleHub {
 /// How far behind the server's battle clock players replay, sent in
 /// BattleLoginRes so the server decides it for every platform. Logs are
 /// applied at the player's own clock, so headroom keeps late-arriving logs
-/// from landing later than the worker applied them. The client allows 0-200.
+/// from landing later than the worker applied them. The game allows 0-200.
 fn replay_buffer_ms(arena:bool)->i64 {
     let name=if arena {"SPRK_ARENA_REPLAY_BUFFER_MS"} else {"SPRK_COOP_REPLAY_BUFFER_MS"};
     std::env::var(name).ok().and_then(|v|v.trim().parse().ok()).unwrap_or(100_i64).clamp(0,200)
@@ -575,12 +575,12 @@ async fn player_packet_for_run(s:&AppState,a:i64,id:&str,name:&str,body:Value,tx
         }
         "BattleMessageReq" => {
             // Arena emotes are presentation messages, not combat commands. The
-            // native client displays its own emote from the notification too.
+            // native game displays its own emote from the notification too.
             let emoticon=body["Message"].as_str().filter(|v|v.len()<=10)
                 .and_then(|v|v.parse::<i32>().ok()).filter(|v|*v>0);
             if let Some(emoticon)=emoticon.filter(|_|run.result.is_none() && run.entered.contains(&a) && !run.departed.contains(&a)) {
                 // Sender and recipients come from the authenticated match;
-                // client-supplied IDs cannot impersonate or message outsiders.
+                // player-supplied IDs cannot impersonate or message outsiders.
                 s.conquest.notify(&run,"BattleMessageNot",json!({"SenderId":a,"GroupType":"None",
                     "ReceiverIds":run.members,"Type":"Emoticon","Content":emoticon.to_string()}));
             } else {
@@ -601,7 +601,7 @@ async fn player_packet_for_run(s:&AppState,a:i64,id:&str,name:&str,body:Value,tx
         }
         "ReserveOnSkillReq"|"ReserveOffSkillReq"|"FireNextSkillReq"|"SetManualTargetReq"|"SetManualMoveReq" => {
             if name=="ReserveOnSkillReq" && ![1,2,3,4,5,10].contains(&number(&body,"SkillSlotIndex")) {return Err(rule("InvalidValue"));}
-            // Native clients allow manual reservations during the countdown.
+            // Native players allow manual reservations during the countdown.
             // Once WaveReady confirms creature creation, apply them while the
             // worker is still paused so the replay can show/cancel the selection.
             // They also replay behind the worker and can send a final action
@@ -732,7 +732,7 @@ async fn depart_player(s:&AppState,run:&mut Run,a:i64)->Result<()> {
 }
 
 /// The native party exit button leaves the room over HTTP. Its battle socket
-/// may remain connected while the client returns to the lobby.
+/// may remain connected while the game returns to the lobby.
 pub(crate) async fn room_departed(s:&AppState,a:i64,room:i64)->Result<()> {
     let raw:Option<String>=crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND completed=0")
         .bind(a).fetch_optional(&s.db).await?;
@@ -790,7 +790,7 @@ async fn worker_packet(s:&AppState,worker:&str,name:&str,body:Value)->Result<()>
         settle(s,&run,&body).await?;
         let alive=body["Creatures"].as_array().ok_or_else(||rule("InvalidValue"))?.iter().filter(|v|number(v,"TeamId")==0 && number(v,"Hp")>0).map(|v|json!(number(v,"Index"))).collect::<Vec<_>>();
         let result=json!({"Win":body["Win"],"Star":if body["Win"]==true {number(&run.payload["Simulation"],"DungeonDifficulty")*10+3}else{0},"Dropped":false,"KillCount":{},"AliveHeroIndices":alive,"MaxWaveIndex":body["MaxWaveIndex"]});
-        // Wait for each client's replay to reach the final wave end. The native
+        // Wait for each game's replay to reach the final wave end. The native
         // result handler then stops its thread before reading the final instance.
         run.result=Some(result);
     } else {return Err(rule("InvalidRequest"));}

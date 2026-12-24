@@ -1,10 +1,10 @@
 //! SPRK auto-battle skill rules (Hero Info → Skills: rank 1-3, Normal, Never use), stored per
 //! account and hero so the native battle worker can apply them to AI-driven heroes in online
-//! battles (raids, parties, arena). The client keeps its own copy and syncs it here: one hero
+//! battles (raids, parties, arena). The game keeps its own copy and syncs it here: one hero
 //! when a rule changes, and a full replacement once per session.
 //!
 //! Rows live in `extension_state` (kind `skill_rules`, idx = hero index, data
-//! `{"HeroIndex":h,"Rules":r}`). `r` is the client's 5-slot, 3-bit encoding.
+//! `{"HeroIndex":h,"Rules":r}`). `r` is the game's 5-slot, 3-bit encoding.
 use crate::api::{inventory::item::{self, n, rule}, system::request::Request};
 use crate::error::Result;
 use serde_json::{json, Map, Value};
@@ -18,7 +18,7 @@ pub(crate) fn valid(rules: i64) -> bool {
     (1..=0x7fff).contains(&rules)
 }
 
-/// `{"heroIndex": rules}` from the client, accepting the doubly escaped form Unity sends.
+/// `{"heroIndex": rules}` from the game, accepting the doubly escaped form Unity sends.
 /// `None` when the field is not a JSON object.
 pub(crate) fn parse(raw: &str) -> Option<BTreeMap<i64, i64>> {
     let parsed = serde_json::from_str::<Value>(raw)

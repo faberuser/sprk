@@ -62,7 +62,7 @@ async fn routes_with(root: &FsPath, mirror: Option<Arc<mirror::Mirror>>) -> anyh
         tokio::fs::metadata(&root).await?.is_dir(),
         "SPRK_UPDATES_DIR is not a directory"
     );
-    tracing::info!(directory = %root.display(), "Serving client updates");
+    tracing::info!(directory = %root.display(), "Serving game updates");
     Ok(Router::new()
         .route("/{channel}/manifest.json", get(channel_manifest))
         .route("/releases/{release}/manifest.json", get(release_manifest))
@@ -75,9 +75,9 @@ async fn routes_with(root: &FsPath, mirror: Option<Arc<mirror::Mirror>>) -> anyh
 
 mod assets;
 
-// Model provisioning is independent of launcher reconciliation and release
+// Model provisioning is independent of updater reconciliation and release
 // retention. Only these immutable, reproducibly prepared artifacts are served.
-// Their expected hash/size/interface are authenticated by the signed client.
+// Their expected hash/size/interface are authenticated by the signed game.
 async fn illustration_model(
     State(storage): State<UpdateStorage>,
     Path((version, artifact)): Path<(String, String)>,
@@ -225,7 +225,7 @@ fn io_status(error: std::io::Error) -> StatusCode {
             StatusCode::NOT_FOUND
         }
         _ => {
-            tracing::error!(%error, "Unable to read client update file");
+            tracing::error!(%error, "Unable to read game update file");
             StatusCode::INTERNAL_SERVER_ERROR
         }
     }

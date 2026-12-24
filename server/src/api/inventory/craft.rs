@@ -1,4 +1,4 @@
-//! Crafting costs and outcomes come from the installed client's tables.
+//! Crafting costs and outcomes come from the installed game's tables.
 use crate::models::item::ItemGrant;
 use crate::api::{
     inventory::item::{self, n, rule},
@@ -262,7 +262,7 @@ async fn execute(
                     if remaining <= 0 {
                         return Err(rule("AlreadyCompletedCraftItem"));
                     }
-                    // Client RemainTime is advisory. The server clock determines the price.
+                    // The game's RemainTime is advisory. The server clock determines the price.
                     let price = if remaining <= 600 {
                         0
                     } else {

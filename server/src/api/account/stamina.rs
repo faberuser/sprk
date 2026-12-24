@@ -58,7 +58,7 @@ async fn counter(db: &mut PgConnection, a: i64, k: i64) -> Result<Value> {
         json!({"Day":day,"Count":0})
     })
 }
-/// The client's displayed Chicken stamina maximum: the team-level maximum plus
+/// The game's displayed Chicken stamina maximum: the team-level maximum plus
 /// every owned hero's AddStamina bonus. Returns (cap, recharge interval).
 pub(crate) async fn chicken_cap(
     db: &mut PgConnection,

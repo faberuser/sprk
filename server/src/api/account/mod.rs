@@ -7,5 +7,5 @@ pub mod user;
 pub mod nickname;
 pub mod profile_image;
 pub mod name_tag;
-pub mod client;
+pub mod device;
 pub mod coupon;

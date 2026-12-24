@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// Hero info matching the client's HeroInfo class
+/// Hero info matching the game's HeroInfo class
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct HeroInfo {

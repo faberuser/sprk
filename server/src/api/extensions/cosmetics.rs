@@ -253,9 +253,9 @@ fn transform(raw: &str) -> Value {
     Value::Object(out)
 }
 
-// Hero snapshots shown to other clients or replayed by the native battle
+// Hero snapshots shown to other players or replayed by the native battle
 // worker. The worker re-encodes absent native transforms as `{}`, which
-// clients parse as scale 0 and render invisibly, so send the complete
+// players parse as scale 0 and render invisibly, so send the complete
 // accessory list and explicit transforms for every occupied native slot.
 pub(crate) async fn complete_snapshot_appearance(db: &mut PgConnection, account: i64, h: &mut Value) -> Result<()> {
     let accessories = equipped_accessories(db, account, h).await?;

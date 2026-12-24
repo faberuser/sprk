@@ -3,7 +3,7 @@ use super::*;
 
 /// League of Honor friendly duels use the inviter's account ID plus this
 /// offset as GroupId; Victory duels keep the native account ID. Every native
-/// duel message and the arena registration carry GroupId, so both clients and
+/// duel message and the arena registration carry GroupId, so both players and
 /// the server agree on the league without a new protocol field.
 pub(crate) const HONOR_DUEL_GROUP_OFFSET: i64 = 1 << 40;
 
@@ -35,11 +35,11 @@ pub(crate) async fn send(s: &AppState, a: i64, b: i64, protocol: &str, mut conte
             crate::db::query("INSERT INTO friendly_duels(group_id,requester,opponent,status,expires) VALUES($1,$2,$3,'invited',$4) ON CONFLICT(group_id) DO UPDATE SET requester=excluded.requester,opponent=excluded.opponent,status='invited',expires=excluded.expires")
                 .bind(group).bind(a).bind(b).bind(now()+180).execute(&mut *tx).await?;
             let user=user(&mut tx,a).await?;
-            // The client names the league in the invitation from GroupId.
+            // The game names the league in the invitation from GroupId.
             content=json!({"GroupId":group,"Nick":user["Nick"],"TeamLevel":user["TeamLevel"],"AvatarIndex":user["AvatarHeroIndex"]});
         },
         _=>{
-            // Native clients start pinging before acceptance. In that state the
+            // Native players start pinging before acceptance. In that state the
             // receiver replies with GroupId=0, which DuelManager explicitly accepts.
             // Resolve only that pong through the authenticated, live invitation pair.
             let row=if protocol=="DuelPong" && group==0 {
@@ -50,7 +50,7 @@ pub(crate) async fn send(s: &AppState, a: i64, b: i64, protocol: &str, mut conte
                     .bind(group).bind(now()).fetch_optional(&mut *tx).await?
             };
             // Accepting an invitation its sender canceled (or that expired): the
-            // native client has already entered the party step. Answer with the
+            // native game has already entered the party step. Answer with the
             // inviter's CancelDuel so it shows "canceled" and returns, instead
             // of waiting for a partner who will never start.
             let withdrawn=|row:&Option<sqlx::postgres::PgRow>| match row {
@@ -86,7 +86,7 @@ pub(crate) async fn opponent(db:&mut PgConnection,a:i64,group:i64)->Result<i64> 
         .bind(a).bind(group).bind(now()).bind(a).bind(a).fetch_optional(db).await?.ok_or_else(||rule("MatchingBlocked"))
 }
 
-// Party-ready messages precede HTTP registration in the native client. If one
+// Party-ready messages precede HTTP registration in the native game. If one
 // registration fails, its partner may already be waiting in the arena queue.
 // Persist cancellation independently of the rejected registration transaction.
 pub(super) async fn registration_failed(s:&AppState,a:i64,r:&Request)->Result<()> {

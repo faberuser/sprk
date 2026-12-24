@@ -73,7 +73,7 @@ pub(crate) async fn daily_guild_point(db: &mut PgConnection, a: i64) -> Result<i
     let v = get(db, a, "guild_point_daily", 0).await?;
     Ok(if v["Day"] == day() { n(&v, "Acc") } else { 0 })
 }
-/// Completes a GuildPointResult that did not come from stamina. The client
+/// Completes a GuildPointResult that did not come from stamina. The game
 /// overwrites its DailyAccGuildPoint with NewDailyAccValue on every result,
 /// so a missing value would read as 0.
 pub(crate) async fn guild_point_result(db: &mut PgConnection, a: i64, mut result: Value) -> Result<Value> {

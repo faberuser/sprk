@@ -1,4 +1,4 @@
-//! Coalesce positive package grants without changing per-roll client results.
+//! Coalesce positive package grants without changing per-roll game results.
 use std::collections::BTreeMap;
 
 use super::{data, free_slots, give, give_with, n, rule, AppState, ItemGrant, PgConnection, Result, Rewards, Value};

@@ -1,10 +1,10 @@
 //! Annual local festival calendar. The dates are SPRK policy (see
 //! docs/proposed-event-calendar.md and `Festivals` in LiveRules.json); the
-//! content each window opens comes from the archived client tables: hidden
+//! content each window opens comes from the archived game tables: hidden
 //! world-map nodes, event dungeons, event shops, Ophelia's crafting and
 //! roulettes, Lakrak's Forge, the World Tree, event bosses and weekend bonuses.
 //!
-//! The native client learns what is open only from Login's DropBonusEvents and
+//! The native game learns what is open only from Login's DropBonusEvents and
 //! filters them by time, so `events` also announces upcoming windows.
 use crate::api::extensions::{get, put};
 use crate::api::inventory::item::{n, rule};

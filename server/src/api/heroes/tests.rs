@@ -1,4 +1,4 @@
-//! Native forms and real client table rules against isolated databases.
+//! Native forms and real game table rules against isolated databases.
 use crate::api::{
     account::user,
     battle::campaign_handlers as campaign,
@@ -742,7 +742,7 @@ async fn costume_purchase_equip_presets_and_avatar_survive_relogin() {
         .0["Result"],
         "Success"
     );
-    // Native client repeats the selected price in every currency field.
+    // Native game repeats the selected price in every currency field.
     let req = format!("HeroIndex=1&CostumeIndex={id}&BuyGem={cost}&BuyGold={cost}&BuyMileage={cost}");
     let before = balance(&s, &u, "gem").await;
     let gold_before = balance(&s, &u, "gold").await;
@@ -1480,7 +1480,7 @@ async fn legacy_hero_cap_rejects_limit_break_without_spending_materials() {
     assert_eq!(get(&s, &u, 1).await, before);
     assert_eq!(balance(&s, &u, "gold").await, gold);
     assert_eq!(login(&s).await.heroes[0].level, 100);
-    // Even a stale record from the later client cannot gain Limit Break EXP.
+    // Even a stale record from the later game cannot gain Limit Break EXP.
     let mut extra = crate::api::heroes::details(
         &mut s.db.acquire().await.unwrap(),
         u.user_info.account_id,

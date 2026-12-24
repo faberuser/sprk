@@ -347,9 +347,9 @@ fn mark_claim(family: &str, id: i64) {
 
 /// Loaded inputs, one field per part. Private to this module: evaluators read
 /// them through View's accessors, which record what each evaluation used.
-/// Folds the dungeon progress the client is shown at login (battle_state kind
+/// Folds the dungeon progress the game is shown at login (battle_state kind
 /// `dungeon`, keyed `chapter<<32 | dungeon`) into the `campaign_progress` rows.
-/// The client counts chapter stars as `MaxStar % 10` of that list, so the
+/// The game counts chapter stars as `MaxStar % 10` of that list, so the
 /// server must count the same stars: a clear saved only there (older writes)
 /// would otherwise show a reward as claimable that the server refuses.
 /// Clear counts stay from `campaign_progress`, since `DailyCompletedCount`
@@ -965,7 +965,7 @@ impl View {
             .unwrap_or(0);
         let p = period(row);
         let kind = row["Kind"].as_str().unwrap_or("");
-        // The native client compares Achievement against the last non-None subrequirement.
+        // The native game compares Achievement against the last non-None subrequirement.
         let mut target = if n(row, "ReqSub2Type") != 0 {
             n(row, "ReqSub2Value")
         } else if n(row, "ReqSub1Type") != 0 {

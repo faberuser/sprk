@@ -139,7 +139,7 @@ impl TutorialTable {
     }
 }
 
-/// EXP in the client is local to the current level.
+/// EXP in the game is local to the current level.
 pub fn add_exp(
     levels: &[TutorialLevel],
     mut level: i32,

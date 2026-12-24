@@ -1,9 +1,9 @@
-//! Monster Index (Illustrated Book) records. The client colors a monster and
+//! Monster Index (Illustrated Book) records. The game colors a monster and
 //! counts it toward the collection gauge once the server lists it in a
 //! Monster PlayerArchiveInfo (MainIndex 10, SubIndex = NShared.ArchiveType,
 //! ArchiveValue = comma-separated creature indices). The server records the
 //! dungeon's archive monsters when a battle ends and sends the new ones in
-//! ReservedPlayerArchiveInfos, which the client applies after every response.
+//! ReservedPlayerArchiveInfos, which the game applies after every response.
 use super::{now, time};
 use crate::api::system::request::Request;
 use crate::error::Result;
@@ -22,7 +22,7 @@ fn flag(r: &Request, key: &str) -> bool {
 }
 
 /// MonsterIndices/KillCounts: the creatures this battle killed. The native
-/// client sends JSON arrays of numbers or numeric strings.
+/// game sends JSON arrays of numbers or numeric strings.
 fn killed(r: &Request) -> BTreeSet<i64> {
     let parse = |key: &str| -> Vec<i64> {
         serde_json::from_str::<Vec<Value>>(r.text(key)).unwrap_or_default().iter()

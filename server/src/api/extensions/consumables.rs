@@ -97,7 +97,7 @@ pub(crate) async fn execute(
             };
             out["ItemResult"] = item::consume(db, account, id, 1).await?;
             if matches!(req.text("GetOtherReward"), "true" | "True" | "1") {
-                // The client sends HeroIndex=0 here and checks the entire eligible roster,
+                // The game sends HeroIndex=0 here and checks the entire eligible roster,
                 // including unrecruited heroes, before offering the alternative reward.
                 let mut eligible_count = 0;
                 for (&hero_id, hero_data) in &state.tables.hero_shop.heroes {
@@ -374,7 +374,7 @@ async fn ability(
     if !unlocking {
         // Match the native reward preview: refund only dimensions being raised.
         let refund_kind = if upgrade_grade && upgrade_ether { 3 } else if upgrade_grade { 1 } else { 2 };
-        // The client treats a missing reward row (e.g. Ether level zero) as
+        // The game treats a missing reward row (e.g. Ether level zero) as
         // no refund, rather than rejecting an otherwise valid ticket.
         if let Some(refund) = state.tables.extensions.find(
             "SoulWeaponAbilityReward",

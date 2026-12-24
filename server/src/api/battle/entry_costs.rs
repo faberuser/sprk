@@ -597,7 +597,7 @@ pub(super) async fn abandon_on_login(
             now() - row.get::<i64, _>("started") > settings(s, "BattleExpirySeconds", 14400);
         let reserved = super::campaign::is_story_entry(s,&entry) || entry["DeferredEntryCosts"] == true || entry["ShakmehStoryFinal"] == true || super::loot_booster::active(&entry) || super::karma::is_entry(s, &entry);
         let local = entry["ServiceOwned"] != true && entry["ServiceRequired"] != true;
-        // A new login cannot resume the old client's battle. Closing the window
+        // A new login cannot resume the old game's battle. Closing the window
         // mid-fight (e.g. World Boss, which reserves nothing) otherwise left the
         // run open and blocked Divine Punishment/Eclipse/Karma openings with
         // AlreadyOnBattleHero. An expired battle-service run can no longer

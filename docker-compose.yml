@@ -65,7 +65,7 @@ services:
     restart: unless-stopped
     init: true
     healthcheck:
-      # Startup may download and verify a full client release before listening.
+      # Startup may download and verify a full game release before listening.
       start_period: 20m
     environment:
       SPRK_SERVICE_MODE: updates
@@ -74,7 +74,7 @@ services:
       SPRK_UPDATES_DIR: /client-updates
       SPRK_UPDATES_PUBLIC_KEY: ${SPRK_UPDATES_PUBLIC_KEY:-}
       # Download bandwidth cap (Mbit/s, shared fairly per player) and the proxy's
-      # client-IP header; see .env.example. Empty: unlimited.
+      # player-IP header; see .env.example. Empty: unlimited.
       SPRK_UPDATES_MAX_MBPS: ${SPRK_UPDATES_MAX_MBPS:-}
       SPRK_UPDATES_CLIENT_IP_HEADER: ${SPRK_UPDATES_CLIENT_IP_HEADER:-}
       # Download queue (players and connections per player at once); see .env.example.

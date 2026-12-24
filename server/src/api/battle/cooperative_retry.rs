@@ -152,7 +152,7 @@ async fn finish(s: &AppState, run: &mut Run) -> Result<bool> {
 }
 
 /// Release the current run and start the same room again atomically.
-/// Returns the native `PartyBattleStart` body every client follows.
+/// Returns the native `PartyBattleStart` body every game follows.
 async fn restart(s: &AppState, run: &Run, voters: &BTreeSet<i64>) -> Result<Value> {
     if !voters.contains(&run.master) { return Err(rule("WrongMember")); }
     let mut db = crate::database::begin(&s.db).await?;

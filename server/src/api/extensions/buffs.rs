@@ -1,7 +1,7 @@
 use super::*;
 use std::collections::BTreeMap;
 
-/// Missing records mean locked to the native client. Unlock the base effect at
+/// Missing records mean locked to the native game. Unlock the base effect at
 /// its table-defined team level without spending currency or replacing upgrades.
 pub(crate) async fn unlock_team_buffs(
     db: &mut PgConnection,

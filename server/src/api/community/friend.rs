@@ -261,7 +261,7 @@ pub async fn search_friend(State(state): State<AppState>, body: Bytes) -> Result
             json!({"BaseResult":"Success", "Result":"FriendNotFound", "FriendInfos":[]}),
         ));
     }
-    // The native client requests recommendations with an omitted/empty Keyword
+    // The native game requests recommendations with an omitted/empty Keyword
     // when opening Accept/Request, and uses this same endpoint for Find.
     let mut query = QueryBuilder::<sqlx::Postgres>::new(
         "SELECT a.account_id,sprk_display_nick(a.account_id,a.nick) AS nick,a.last_login, a.last_logout,u.team_level,u.avatar_hero_index \
@@ -272,7 +272,7 @@ pub async fn search_friend(State(state): State<AppState>, body: Bytes) -> Result
     );
     query.push_bind(account);
     // Pending invitations in either direction are already shown/handled by the
-    // client and must not consume recommendation slots.
+    // game and must not consume recommendation slots.
     query.push(" AND NOT EXISTS(SELECT 1 FROM friends f WHERE (f.account_id = ");
     query.push_bind(account);
     query.push(" AND f.friend_account_id = a.account_id) OR (f.friend_account_id = ");
@@ -357,7 +357,7 @@ async fn invite(state: AppState, body: Bytes, force_accept: bool) -> Result<Json
         if row.get::<String, _>("status") != "accepted"
             && row.get::<i64, _>("account_id") != account
         {
-            // A reverse invitation is acceptance, matching the client's two-list model.
+            // A reverse invitation is acceptance, matching the game's two-list model.
             if friend_count(&mut tx, account).await? >= FRIEND_LIMIT {
                 return Ok(Json(response("MyFriendFull")));
             }

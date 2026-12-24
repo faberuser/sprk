@@ -145,7 +145,7 @@ pub async fn handle(
                 }
             } else if action == "upgrade_equip_tier" {
                 // These native result names have localized messages. Falling
-                // back to Fail makes the client misleadingly report a network issue.
+                // back to Fail makes the game misleadingly report a network issue.
                 match code.as_str() {
                     "EquipItemNotFound" => "EquipNotOwned",
                     "NotEnoughStar" => "NotEquipMaxStar",
@@ -413,7 +413,7 @@ pub(crate) async fn misc(
     let restore = get(db, account, "soul_restore", 0).await?;
     if !restore.is_null() {
         out["SoulStoneMileage"] = restore["Mileage"].clone();
-        // The native client treats every nonempty string (including "[]") as
+        // The native game treats every nonempty string (including "[]") as
         // a pending Soul Stone selection. Match SetRestoreSoulStoneIndices:
         // empty text for no choices, comma-separated indices otherwise.
         out["RestoreSoulStoneIndices"] = json!(restore["Choices"].as_array()

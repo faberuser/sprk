@@ -2,7 +2,7 @@
 //! archive only Thanksgiving Defense, chapter 30047).
 //!
 //! Each battle's kills (EndCampaign `KillCounts`) reach a Daily level; every
-//! level pays out once per day with that battle's loot, as the client's
+//! level pays out once per day with that battle's loot, as the game's
 //! "received the Level {2} rewards for defending against {1} thieves" popup
 //! describes. Kills also add up to a run total whose General milestones the
 //! player claims in the K.O. rewards window. Progress is scoped to the

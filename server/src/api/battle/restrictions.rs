@@ -15,7 +15,7 @@ fn attribute(value: &str) -> Option<i64> {
         .map(|v| v as i64)
 }
 
-/// Apply the same class requirements and bans used by the client party screen.
+/// Apply the same class requirements and bans used by the game party screen.
 /// Sweeps have no party: eligibility is established by their previous clear.
 pub(super) fn party(s: &AppState, r: &Request, rule_index: i64) -> Result<()> {
     if rule_index == 0 || r.0.contains_key("SweepCount") {

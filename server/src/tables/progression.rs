@@ -49,7 +49,7 @@ impl ProgressionTable {
                 return Err("Invalid attendance calendar".into());
             }
             if !data.attendance_info.iter().any(|r| r["Index"] == id) {
-                return Err("Calendar Index has no client AttendanceInfoTable entry".into());
+                return Err("Calendar Index has no game AttendanceInfoTable entry".into());
             }
             let start = chrono::NaiveDateTime::parse_from_str(
                 c["StartDate"]

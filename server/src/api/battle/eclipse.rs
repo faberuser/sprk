@@ -1,4 +1,4 @@
-//! The client's native EclipseContext/OfflinePlay lifecycle. Online entry still
+//! The game's native EclipseContext/OfflinePlay lifecycle. Online entry still
 //! requires the separate battle transport; it is never redirected here.
 use super::*;
 
@@ -297,7 +297,7 @@ pub(super) async fn execute(
         let elapsed = (now() - n(&run, "TeamStarted") + 5).max(1) * n(&run, "OnlineGameSpeedRatio");
         // EclipseContext sends its initial coordinates even after advancing;
         // do not confuse those fields with authoritative progress. They must
-        // nevertheless describe a real wave in the supplied client tables.
+        // nevertheless describe a real wave in the supplied game tables.
         let valid_wave = s.tables.battle.rows("EclipseWave").iter().any(|v| {
             v["ChapterIndex"] == report["CurrentChapterIndex"]
                 && v["DungeonIndex"] == report["CurrentDungeonIndex"]

@@ -71,7 +71,7 @@ mod tests {
         }
         let nicks: Vec<String> = crate::db::query_scalar("SELECT nick FROM accounts ORDER BY account_id").fetch_all(&state.db).await.unwrap();
         assert_eq!(nicks, ["Raider2", "othername"]);
-        // The native client escapes values with WWW.EscapeURL before WWWForm
+        // The native game escapes values with WWW.EscapeURL before WWWForm
         // encodes them again; non-ASCII names must count their real characters.
         for (nick, result) in [("ㅋㅋ", "Success"), ("日本語ネーム", "Success"), ("ㅋ", "TooShortNick"), ("가나다라마바사아자차카타파", "TooLongNick")] {
             let wire = serde_urlencoded::to_string([("SessionKey", "session1"), ("Nick", &urlencoding::encode(nick))]).unwrap();

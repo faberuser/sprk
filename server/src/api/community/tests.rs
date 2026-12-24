@@ -559,7 +559,7 @@ async fn guild_construction_donation_trades_rubies_for_any_material() {
     let (cost, amount) = (n(rules, "Gem"), n(rules, "Amount"));
     let gem_before = 100000;
     let donate = |resource: &str| format!("Gem={cost}&Resource={resource}");
-    // A price the client did not show, or an unknown or missing material, is refused without charging.
+    // A price the game did not show, or an unknown or missing material, is refused without charging.
     for body in [format!("Gem={}&Resource=Stone", cost + 1), donate("Gold"), format!("Gem={cost}")] {
         let v = call(&s, &u, "guild/sprk_donate_construction", &body).await;
         assert_eq!(v["Result"], "Fail", "{body}: {v}");
@@ -859,7 +859,7 @@ async fn conquest_registration_and_native_session_are_available() {
     assert_eq!(call(&s,&u,"guild_suppress/get_guild_suppress_session_info","").await["GuildSuppressApplied"],true);
     assert_eq!(call(&s,&u,"guild_suppress/apply_guild_suppress","").await["Result"],"AlreadyApplied");
     // Weekly rollover remains unbounded on the server; archived requests also
-    // carry their definitions so the client never needs a generated table row.
+    // carry their definitions so the game never needs a generated table row.
     std::sync::Arc::make_mut(&mut std::sync::Arc::make_mut(&mut s.tables).arena_guild).rules["GuildConquestTestTime"]=json!(1767628800+44*604800+3600);
     let later = call(&s, &u, "guild_suppress/get_guild_suppress_session_info", "SessionIndex=10041").await;
     let definitions = later["SPRKConquestSessionDefinitions"].as_array().unwrap();

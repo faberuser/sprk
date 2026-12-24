@@ -67,7 +67,7 @@ async fn main() -> anyhow::Result<()> {
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
     tracing::info!("Server listening on http://{}", listener.local_addr()?);
-    // Peer addresses let the update bandwidth limit tell clients apart.
+    // Peer addresses let the update bandwidth limit tell players apart.
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
         .with_graceful_shutdown(shutdown_signal())
         .await?;
@@ -164,7 +164,7 @@ async fn game_router() -> anyhow::Result<Router> {
                     .env("SPRK_CONQUEST_WORKER_KEY",&key).env("SPRK_CONQUEST_WORKER_HOST","127.0.0.1")
                     .env("SPRK_CONQUEST_WORKER_PORT",port.to_string()).kill_on_drop(true);
                 command.env("SPRK_HOST_URL", &worker_host);
-                // 1-based; the Docker launcher gives each its own Wine prefix and display.
+                // 1-based; the Docker entrypoint gives each its own Wine prefix and display.
                 command.env("SPRK_BATTLE_WORKER", (index+1).to_string());
                 command.env_remove("SPRK_AUTOMATION_PROFILE").env_remove("SPRK_AUTOMATION_DIR").env_remove("SPRK_GM_KEY");
                 // One trace file per process, so concurrent appends never interleave.
@@ -205,9 +205,9 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .merge(api::live::routes(&state.tables.live))
         .merge(api::battle::routes(&state.tables.battle))
         .merge(api::community::routes(&state.tables.arena_guild))
-        // Initial host query (client fetches this first to get server info).
-        // The launcher passes SPRK_HOST_URL (normally /host.json). Without it the
-        // client falls back to QueryHost in resources.assets, which the release
+        // Initial host query (the game fetches this first to get server info).
+        // The updater passes SPRK_HOST_URL (normally /host.json). Without it the
+        // game falls back to QueryHost in resources.assets, which the release
         // build sets to /sprk/live/1/host_1.0_304dbdffe094.json (QueryHost in resources.assets).
         .route("/host.json", get(api::system::query::get_host_info))
         .route("/sprk/live/{version}/{hostfile}", get(api::system::query::get_host_info))
@@ -238,11 +238,11 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .route("/sprk/profile_image/set", post(api::account::profile_image::set))
         .route("/sprk/profile_image/remove", post(api::account::profile_image::remove))
         .route("/sprk/name_tag/get", post(api::account::name_tag::get))
-        .route("/user/ping", post(api::account::client::ping))
-        .route("/user/set_push_notification", post(api::account::client::set_push_notification))
-        .route("/push_reward/get_push_reward", post(api::account::client::get_push_reward))
-        .route("/user/init_device_id", post(api::account::client::acknowledge_device))
-        .route("/user/register_device_token", post(api::account::client::acknowledge_device))
+        .route("/user/ping", post(api::account::device::ping))
+        .route("/user/set_push_notification", post(api::account::device::set_push_notification))
+        .route("/push_reward/get_push_reward", post(api::account::device::get_push_reward))
+        .route("/user/init_device_id", post(api::account::device::acknowledge_device))
+        .route("/user/register_device_token", post(api::account::device::acknowledge_device))
         // First lobby entry
         .route("/first/lobby", post(api::account::lobby::first_lobby))
         .route("/user/first_lobby", post(api::account::lobby::first_lobby))
@@ -354,7 +354,7 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .route("/mail/list", post(api::community::mail::get_mail_list))
         .route("/mail/receive", post(api::community::mail::receive_mail))
         .route("/mail/receive/all", post(api::community::mail::receive_all_mail))
-        // Friend - new client endpoints
+        // Friend - new game endpoints
         .route("/user/inspect_user", post(api::community::friend::inspect_user))
         .route("/friend/search_friend", post(api::community::friend::search_friend))
         .route("/friend/request_friend", post(api::community::friend::request_friend))
@@ -414,7 +414,7 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .route("/stamina/use", post(api::account::stamina::use_stamina))
         .route("/stamina/restore", post(api::account::stamina::restore_stamina))
 
-        // Tutorial - endpoints matching client's expected paths
+        // Tutorial - endpoints matching the game's expected paths
         .route("/tutorial/begin_tutorial", post(api::tutorial::begin_tutorial))
         .route("/tutorial/complete_tutorial", post(api::tutorial::complete_tutorial))
         .route("/tutorial/progress", post(api::tutorial::get_tutorial_progress))

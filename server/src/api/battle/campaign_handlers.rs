@@ -208,7 +208,7 @@ pub async fn start_campaign_battle(
     let stamina_cost = 6;
 
     // Note: Stamina deduction is now handled by begin_campaign endpoint
-    // which the client calls before this endpoint
+    // which the game calls before this endpoint
 
     Ok(Json(StartCampaignBattleResponse {
         base_result: BaseResultType::Success as i32,
@@ -236,9 +236,9 @@ pub async fn begin_campaign(
 // END CAMPAIGN - Called when battle completes
 // =====================================================
 
-/// Currency result info matching client's NShared.CurrencyResultInfo3
+/// Currency result info matching the game's NShared.CurrencyResultInfo3
 /// CurrencyType enum: None, Gold, Gem, Stamina, PvpCoin, TeamExp, etc.
-/// For Gem type, client uses GetFieldValue("NewSysGem") and GetFieldValue("NewPayGem")
+/// For Gem type, the game uses GetFieldValue("NewSysGem") and GetFieldValue("NewPayGem")
 /// instead of NewValue directly!
 #[derive(Debug, Serialize, Clone, Default)]
 #[serde(rename_all = "PascalCase")]

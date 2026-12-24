@@ -6,7 +6,7 @@ use axum::{
 /// CDN endpoint to serve LastBuildVersion.txt
 /// The patch downloader uses this to check if updates are needed
 /// 
-/// The client parses this as:
+/// The game parses this as:
 /// 1. Split by '.' and take first part as int
 /// 2. If result is 0, try to parse as JSON dict mapping version->build
 /// 3. If JSON fails, error out
@@ -19,11 +19,11 @@ pub async fn get_last_build_version() -> impl IntoResponse {
 }
 
 /// CDN endpoint for patch.json files
-/// If client requests patch info, return empty/minimal patch data
+/// If game requests patch info, return empty/minimal patch data
 pub async fn get_patch_json() -> impl IntoResponse {
     tracing::info!("CDN: patch.json requested - returning empty patch");
     // Return minimal patch info with empty Archives array
-    // This tells the client there are no files to download
+    // This tells the game there are no files to download
     (
         StatusCode::OK,
         [(axum::http::header::CONTENT_TYPE, "application/json")],

@@ -290,7 +290,7 @@ pub(crate) mod tests {
         assert_eq!(sa.recv("MessageRes").await["Result"],"Success");
         let own=sa.recv("MessageNot").await;assert_eq!(sb.recv("MessageNot").await,own);
         assert_eq!(own["Type"],"PartyChat");assert_eq!(own["GroupType"],"None");assert_eq!(own["SenderId"],aid);
-        assert_eq!(own["ReceiverIds"],json!([aid,bid]),"Client receiver IDs cannot leak party chat");
+        assert_eq!(own["ReceiverIds"],json!([aid,bid]),"Player receiver IDs cannot leak party chat");
         let content:Value=serde_json::from_str(own["Content"].as_str().unwrap()).unwrap();
         assert_eq!(content["Chat"],"hello party");assert_eq!(content["SenderName"],a["UserInfo"]["Nick"]);assert_eq!(content["AdminLevel"],0);assert_ne!(content["SenderAvatarIndex"],0);
         sc.send("PingReq",json!({"RequestId":4})).await;assert_eq!(sc.recv("PingRes").await["Result"],"Success","An outsider on the same channel must not receive this chat");
@@ -381,7 +381,7 @@ pub(crate) mod tests {
         if dragon {
             host_socket.socket.send(Frame::Binary(bytes.into())).await.unwrap();
         } else {
-            // The shipped client relays TCP chunks as separate WS messages.
+            // The shipped game relays TCP chunks as separate WS messages.
             for chunk in bytes.chunks(32768) {host_socket.socket.send(Frame::Binary(chunk.to_vec().into())).await.unwrap();}
         }
         assert_eq!(host_socket.recv("MessageRes").await["Result"],"Success");

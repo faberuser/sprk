@@ -83,7 +83,7 @@ async fn conquest_solo_chat_reconnect_then_leave_allows_party_invitation_for_eve
             crate::db::query("INSERT INTO guild_members(guild_id,account_id) VALUES($1,$2)")
                 .bind(guild).bind(account).execute(&state.db).await.unwrap();
         }
-        // The explicit result-to-lobby client hook sends this ordinary leave.
+        // The explicit result-to-lobby hook sends this ordinary leave.
         let left=crate::api::battle::execute_request(&state,"raid/leave_raid_room",form(&guest,&format!("RoomNo={solo}&AccountId={b}"))).await.unwrap();
         assert_eq!(left["Result"],"Success");
         assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM battle_room_members WHERE account=$1").bind(b).fetch_one(&state.db).await.unwrap(),0);
@@ -404,7 +404,7 @@ async fn friend_search_matches_username_nickname_and_exact_player_id() {
         .execute(&state.db)
         .await
         .unwrap();
-    // Launcher usernames are stored separately from the internal login ID.
+    // Account usernames are stored separately from the internal login ID.
     crate::db::query("INSERT INTO credentials(username,login_id,password_hash,created_at) VALUES('launcher_name','social-b','unused-test-hash',0)")
         .execute(&state.db)
         .await
@@ -438,7 +438,7 @@ async fn friend_search_matches_username_nickname_and_exact_player_id() {
         .await
         .unwrap()
         .0;
-        // '_' is literal and does match the launcher username.
+        // '_' is literal and does match the account username.
         assert_eq!(
             result["Result"],
             if keyword == "_" { "Success" } else { "FriendNotFound" }
@@ -968,12 +968,12 @@ async fn global_mail_is_delivered_and_claimed_once_per_account() {
         .0;
     assert!(
         normal["MailInfos"].as_array().unwrap().is_empty(),
-        "Client merges the two inbox lists"
+        "The game merges the two inbox lists"
     );
 }
 
 #[tokio::test]
-async fn duplicate_heroes_grant_the_client_tables_compensation() {
+async fn duplicate_heroes_grant_the_game_tables_compensation() {
     let (state, a, _) = setup().await;
     let index = (1..500000)
         .find(|i| {
@@ -1053,7 +1053,7 @@ async fn claims_serialize_across_database_connections_and_survive_restart() {
     );
 }
 
-/// A test chat client. Messages read while settling wait in the queue.
+/// A test chat player. Messages read while settling wait in the queue.
 struct Socket(BufReader<TcpStream>, std::collections::VecDeque<(String, Value)>);
 
 #[tokio::test]
@@ -1584,7 +1584,7 @@ async fn native_socket_channel_limit_rejects_invalid_changes_and_keeps_membershi
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let server = tokio::spawn(chat::serve(listener, state.clone()));
-    // Existing clients may reconnect with a channel from the previous range.
+    // Existing players may reconnect with a channel from the previous range.
     let mut socket = Socket::connect(addr, &a, 1001).await;
     let mut other = Socket::connect(addr, &b, 99).await;
     for channel in [json!(1), json!("99")] {

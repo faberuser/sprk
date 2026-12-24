@@ -1,5 +1,5 @@
 //! Archive monsters per dungeon for the Monster Index, generated from the
-//! client's wave and creature tables by
+//! game's wave and creature tables by
 //! `server/scripts/tables/build_monster_archive.py`.
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -48,7 +48,7 @@ impl MonsterArchiveTable {
 
     /// The archive monsters a battle of this dungeon contains. A difficulty
     /// the dungeon has no waves for falls back to its lowest one, as the
-    /// client's scenario lookup does.
+    /// game's scenario lookup does.
     pub fn monsters(&self, chapter: i64, dungeon: i64, difficulty: i64, scenario: bool) -> &[ArchiveMonster] {
         let Some(entry) = self.dungeons.get(&(chapter, dungeon)) else { return &[] };
         if scenario && !entry.scenario.is_empty() {

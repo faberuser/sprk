@@ -225,7 +225,7 @@ async fn mission_rules_raid_tab_milestones_follow_their_raid_and_stage() {
     // Challenge Raid rows count their own mode, five clears per node in order.
     clear(921,1,7).await;
     let v=view(&s,a).await;
-    assert_eq!((progress(&v,1001600),progress(&v,1001610),progress(&v,1001620),progress(&v,1001660)),(7,2,0,0),"raw progress; the client sees it capped at 5");
+    assert_eq!((progress(&v,1001600),progress(&v,1001610),progress(&v,1001620),progress(&v,1001660)),(7,2,0,0),"raw progress; the game sees it capped at 5");
     assert_eq!(claim(&s,&u,1001600).await["Result"],"Success");
     assert_ne!(claim(&s,&u,1001610).await["Result"],"Success","Multi 2 needs clears 6-10");
     clear(941,1,5).await;

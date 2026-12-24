@@ -14,7 +14,7 @@ pub struct FallbackRequest {
 }
 
 /// Fallback response - returns success with empty data
-/// Note: BaseResult and Result must be STRINGS for the C# client to parse them
+/// Note: BaseResult and Result must be STRINGS for the C# game to parse them
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct FallbackResponse {
@@ -24,7 +24,7 @@ pub struct FallbackResponse {
 }
 
 /// Handle unimplemented endpoints gracefully
-/// This returns a success response so the client doesn't crash
+/// This returns a success response so the game doesn't crash
 pub async fn handle_fallback(
     method: axum::http::Method,
     axum::extract::OriginalUri(uri): axum::extract::OriginalUri,

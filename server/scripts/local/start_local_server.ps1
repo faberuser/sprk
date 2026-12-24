@@ -8,22 +8,17 @@ Set-Location -LiteralPath $project
 . (Join-Path $PSScriptRoot 'import_local_env.ps1')
 Import-LocalEnv -Path (Join-Path $project '.env')
 $updates = Join-Path $project 'client-updates'
-# Without a local client update (a fresh clone), the update service downloads the
-# newest published release from GitHub once and verifies its signature. Existing
-# local releases are never replaced: this only happens when none exists.
+# Without a local game update, the update service downloads the release named by
+# SPRK_UPDATES_GITHUB_TAG once and verifies its signature. Existing local
+# releases are never replaced: this only happens when none exists.
 $githubTag = ''
 $githubRepo = if ($env:SPRK_UPDATES_GITHUB_REPO) { $env:SPRK_UPDATES_GITHUB_REPO } else { 'faberuser/sprk' }
 if (-not (Test-Path -LiteralPath (Join-Path $updates 'stable\manifest.json'))) {
-    Write-Host "No local client update yet. Looking up the newest client release of $githubRepo on GitHub..."
-    $githubTag = & python (Join-Path $project 'client/scripts/release/latest_client_release.py') --repo $githubRepo |
-        Select-Object -Last 1
-    if ($LASTEXITCODE -ne 0 -or -not $githubTag) {
-        throw ("Could not find a published client release on GitHub ($githubRepo). Check the internet connection, or publish`n" +
-            "a local client update: python client/scripts/release/publish_client_update.py --client ../sprk-client --output client-updates --version local-1")
-    }
-    $githubTag = $githubTag.Trim()
+    $githubTag = $env:SPRK_UPDATES_GITHUB_TAG
+    if (-not $githubTag) { throw "No local game update in $updates. Set SPRK_UPDATES_GITHUB_TAG in .env to a published release." }
     New-Item -ItemType Directory -Force -Path $updates | Out-Null
 }
+Remove-Item Env:SPRK_UPDATES_GITHUB_TAG -ErrorAction SilentlyContinue
 
 foreach ($port in @(8080, 8081)) {
     $probe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, $port)
@@ -31,11 +26,6 @@ foreach ($port in @(8080, 8081)) {
     catch { throw "Port $port is already in use. Close the existing local server before running start_server.bat." }
     finally { $probe.Stop() }
 }
-
-# The native worker is a generated view of the installed client. Recreate it
-# after target cleanup, before paying for a build or starting any services.
-& python (Join-Path $PSScriptRoot '../worker/prepare_local_worker.py')
-if ($LASTEXITCODE -ne 0) { throw 'Battle worker preparation failed; no services were started.' }
 
 Write-Host 'Starting server...'
 & cargo build --release
@@ -77,9 +67,9 @@ $readyAttempts = 40
 if ($githubTag) {
     $env:SPRK_UPDATES_GITHUB_REPO = $githubRepo
     $env:SPRK_UPDATES_GITHUB_TAG = $githubTag
-    $env:SPRK_UPDATES_PUBLIC_KEY_FILE = Join-Path $project 'config\client-update-public.pem'
+    $env:SPRK_UPDATES_PUBLIC_KEY_FILE = Join-Path $project 'config\update-public.pem'
     $readyAttempts = 7200
-    Write-Host "Downloading and verifying client release $githubTag (about 400 MB, first start only)..."
+    Write-Host "Downloading and verifying game release $githubTag (about 400 MB, first start only)..."
 }
 try {
     $updateProcess = Start-Process -FilePath $executable -WorkingDirectory $project -WindowStyle Hidden -PassThru `
@@ -110,7 +100,7 @@ try {
     $env:SPRK_WEBSOCKET_ORIGIN = 'ws://127.0.0.1:8080'
     $env:SPRK_GM_BIND = '127.0.0.1:8082'
     if (-not $env:RUST_LOG) { $env:RUST_LOG = 'info,tower_http=debug' }
-    # Clients download game assets from the local asset store (docs/game-assets.md).
+    # The game downloads its assets from the local asset store.
     # Android needs it: without a patch CDN it has no asset list and stops at
     # "Ready AssetBundle". Set SPRK_ASSETS_CDN_URL=off to serve the empty /cdn/ patch.
     if ($env:SPRK_ASSETS_CDN_URL -eq 'off') {
@@ -126,7 +116,7 @@ try {
     } else {
         Write-Host 'GM disabled: set SPRK_GM_KEY in .env to enable it.'
     }
-    Write-Host 'Choose Local in SprkLauncher. Press Ctrl+C or close this window to stop all local services.'
+    Write-Host 'Press Ctrl+C or close this window to stop all local services.'
     & $executable
     if ($LASTEXITCODE -ne 0) { throw "Game server exited with code $LASTEXITCODE." }
 } finally {

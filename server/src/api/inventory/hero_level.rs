@@ -1,7 +1,7 @@
 //! Hero-specific unique equipment grows with its hero, including spare copies.
 //! Shared unique equipment grows with its equipped hero, rather than forge EXP.
 //! Also deliver automatic Team Level buff unlocks through the native response.
-//! The client consumes ReservedUpdatedEquipItemInfos and ReserveTeamLevelBuffInfos.
+//! The game consumes ReservedUpdatedEquipItemInfos and ReserveTeamLevelBuffInfos.
 use super::item::n;
 use crate::{error::Result, state::AppState};
 use axum::{
@@ -122,7 +122,7 @@ fn update_snapshots(value: &mut Value, updates: &[Value]) {
 fn attach(value: &mut Value, updates: Vec<Value>, team_buffs: Vec<Value>) {
     if !value.is_object() || (updates.is_empty() && team_buffs.is_empty()) { return; }
     // Full equipment snapshots (e.g. applying presets) must agree with
-    // reserved updates regardless of the client's callback ordering.
+    // reserved updates regardless of the game's callback ordering.
     update_snapshots(value, &updates);
     let reserved = value
         .as_object_mut()

@@ -707,7 +707,7 @@ pub(crate) async fn execute(
             .await?;
         }
         "hero_limit_break_level_up" | "hero_limit_break_exp_up" => {
-            // Pre-Doomsday hero growth ends at level 100. Reject stale clients
+            // Pre-Doomsday hero growth ends at level 100. Reject stale game versions
             // before spending materials or changing levels/skill points.
             return Err(rule("InvalidValue"));
         }
@@ -870,7 +870,7 @@ async fn skills(
     Ok(())
 }
 
-/// Patched clients send `ExtendAll=1` with the native extend request to raise
+/// Patched players send `ExtendAll=1` with the native extend request to raise
 /// every learned skill's tier (II-IV) as far as its own slot book allows. Each
 /// slot uses a different book, so skills never compete for materials.
 async fn extend_all_skills(
@@ -1305,7 +1305,7 @@ pub(crate) async fn trial(
     }
     save_details(&mut tx, account, index, &extra).await?;
     // EndCampaign.HeroInfos means acquired heroes, not an existing hero's trial state.
-    // The client enables purification from the awarded material in ItemResults.
+    // The game enables purification from the awarded material in ItemResults.
     tx.commit().await?;
     Ok(Some(result))
 }

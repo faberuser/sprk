@@ -1,5 +1,5 @@
 //! Native 2022 affix Challenge Raid. Rotation dates are SPRK policy; stages,
-//! affix points and reward tiers come from the archived client tables.
+//! affix points and reward tiers come from the archived game tables.
 use super::*;
 #[cfg(test)]
 #[path = "challenge_tests.rs"]
@@ -16,7 +16,7 @@ fn definition(s: &AppState, season: i64) -> Result<&Value> {
 pub(crate) fn events(s: &AppState) -> Vec<Value> {
     let (season, start, end) = seasons::season(s);
     let mut result = vec![];
-    // Include the following week so a connected client can transition without
+    // Include the following week so a connected game can transition without
     // relogging. The native event manager filters by time.
     for offset in 0..=1 {
         let Ok(def) = definition(s, season + offset) else { continue; };

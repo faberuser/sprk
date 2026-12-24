@@ -1,22 +1,22 @@
-//! Game asset downloads for the client's own patch downloader
+//! Game asset downloads for the game's own patch downloader
 //! (`NGameAsset.NPatch.PatchDownloader`), served from `<updates dir>/assets/`.
 //!
-//! The client is given `<base>/<platform>/` as its CDN URL and requests:
+//! The game is given `<base>/<platform>/` as its CDN URL and requests:
 //!
 //! - `LastBuildVersion.txt`: the active asset version (an integer)
 //! - `<version>/patch.json`: the game's archive list for that version
 //! - `<version>/<archive name>`: one archive (a raw file for `Raw` archives)
 //!
-//! Storage written by `client/scripts/release/publish_assets.py`:
+//! Storage written by the asset publisher:
 //!
 //! ```text
 //! assets/objects/<sha256>                      file bytes, stored once
 //! assets/<platform>/current.txt                active version
-//! assets/<platform>/versions/<n>/patch.json    served to the client
+//! assets/<platform>/versions/<n>/patch.json    served to the game
 //! assets/<platform>/versions/<n>/index.json    {"files": {archive name: sha256}}
 //! ```
 //!
-//! The game downloads its assets here on every platform; releases (SprkLauncher,
+//! The game downloads its assets here on every platform; releases (the updater,
 //! the Android bootstrap) carry code only. `objects/<sha256>` serves objects by
 //! hash, for tools and earlier local releases.
 //!

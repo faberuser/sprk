@@ -21,7 +21,7 @@ async fn inn_roulette_all_sections_credit_once_and_enforce_daily_quota() {
         let value=reward.value1 as i64;
         assert_eq!(after,(before.0+if reward.type1=="Gold"{value}else{0},before.1+if reward.type1=="Gem"{value}else{0},before.2+if reward.type1=="FriendshipPoint"{value}else{0}));
         if reward.type1=="Gem" {
-            // The native client reads NewSysGem/NewPayGem, not NewValue; without
+            // The native game reads NewSysGem/NewPayGem, not NewValue; without
             // them both partitions display as 0 until the next ruby result.
             let gem=serde_json::to_value(&out.currency_results.as_ref().unwrap()[0]).unwrap();
             assert_eq!(gem["NewValue"],after.1+4000);

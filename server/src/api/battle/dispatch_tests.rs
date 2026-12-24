@@ -235,7 +235,7 @@ async fn stamina(s: &AppState, u: &Value) -> i64 {
 async fn start(s: &AppState, u: &Value, count: i64) -> Value {
     let v=call(s,u,"dispatch/start_dispatch",&format!("ChapterIndex=1&DungeonIndex=1&Difficulty=1&HeroIndices=[1]&RepeatCount={count}&DeckIndex=1")).await;
     assert_eq!(v["Result"], "Success", "{v}");
-    // These protocol tests deliberately exercise legacy client-owned preparation.
+    // These protocol tests deliberately exercise legacy player-owned preparation.
     let mut job=v["DispatchBattleInfo"].clone();
     job["SimulationVersion"]=json!(1);
     put(&mut s.db.acquire().await.unwrap(),account(u),"dispatch",n(&job,"SlotIndex"),&job).await.unwrap();
@@ -708,7 +708,7 @@ async fn legend_costumes_discount_dispatch_stamina_like_the_native_window() {
 async fn dispatch_freezes_only_valid_party_skill_rules_for_the_native_worker() {
     let (s, u) = fixture(false).await;
     // {"1":13,"2":5}: hero 1 is dispatched, hero 2 is not. Unity escapes the value twice, so
-    // the form decoder leaves it escaped once (as captured from the real client).
+    // the form decoder leaves it escaped once (as captured from the real game).
     let rules = "%257b%25221%2522%253a13%252c%25222%2522%253a5%257d";
     let v = call(&s, &u, "dispatch/start_dispatch", &format!("ChapterIndex=1&DungeonIndex=1&Difficulty=1&HeroIndices=[1]&RepeatCount=1&DeckIndex=1&SkillRules={rules}")).await;
     assert_eq!(v["Result"], "Success", "{v}");
@@ -719,7 +719,7 @@ async fn dispatch_freezes_only_valid_party_skill_rules_for_the_native_worker() {
     assert!(dispatch::skill_rules(r#"{"1":32768,"1x":3,"1":0}"#, &[1]).is_empty());
     assert!(dispatch::skill_rules("not json", &[1]).is_empty());
     assert!(dispatch::skill_rules("", &[1]).is_empty());
-    // Plain JSON from API clients is accepted too.
+    // Plain JSON from API callers is accepted too.
     assert_eq!(dispatch::skill_rules(r#"{"1":185}"#, &[1]), dispatch::skill_rules("%7b%221%22%3a185%7d", &[1]));
     assert_eq!(dispatch::skill_rules(r#"{"1":185}"#, &[1]).get("1"), Some(&json!(185)));
 }

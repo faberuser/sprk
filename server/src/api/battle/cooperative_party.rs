@@ -869,7 +869,7 @@ mod tests {
                     if summaries.len()==users.len() {break;}
                 }
             }
-            assert_eq!(summaries.len(),users.len(),"Every client needs both participants' Loot summaries, including itself");
+            assert_eq!(summaries.len(),users.len(),"Every game needs both participants' Loot summaries, including itself");
             for user in &users {
                 let a=account(user);let raw:String=crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1").bind(a).fetch_one(&s.db).await.unwrap();
                 let entry:Value=read_json(&raw).unwrap();let out=&entry["PartyEndResponse"];
@@ -1018,7 +1018,7 @@ mod tests {
             assert_eq!(response["Result"],"Success");assert_eq!(response["CompletedRaidInfo"]["RaidLevel"],expected);
             assert!(response["ItemResults"].as_array().is_some_and(|v|!v.is_empty())
                 || response["EquipItemResults"].as_array().is_some_and(|v|!v.is_empty()),
-                "Dragon participants receive loot despite the unused client resource flag");
+                "Dragon participants receive loot despite the unused game resource flag");
             assert_eq!(call(&s,user,"campaign/end_campaign",end).await,response);
             assert_eq!(get(&mut s.db.acquire().await.unwrap(),account(user),"raid",1).await.unwrap()["RaidLevel"],expected);
         }
@@ -1044,7 +1044,7 @@ mod tests {
             .unwrap(),
             0
         );
-        // A restarted client (e.g. after a crash) cannot rejoin the party even
+        // A restarted game (e.g. after a crash) cannot rejoin the party even
         // while its battle runs; a retained membership would hide invites and
         // block creating rooms ("AlreadyJoined").
         crate::db::query("UPDATE battle_rooms SET data=sprk_json_set(data,'$.Status',2) WHERE id=1")

@@ -114,7 +114,7 @@ async fn gm_creates_assigns_and_deletes_tags_shown_before_the_raw_nick() {
 async fn player_text_cannot_carry_markers() {
     let fake = format!("{MARK_START}1{MARK_END}Admin");
     let encoded = urlencoding::encode(&fake).into_owned();
-    // Plain form decoding, the native client's double escaping, and arrays.
+    // Plain form decoding, the native game's double escaping, and arrays.
     let req = Request::parse(format!("Nick={encoded}&Chat={}", urlencoding::encode(&encoded)).as_bytes()).unwrap();
     assert_eq!(req.text("Nick"), "1Admin");
     assert_eq!(req.escaped_text("Chat"), "1Admin");

@@ -244,7 +244,7 @@ def cmd_maxheroes(source_url, output_db):
                     if code not in choices and spent + cost <= budget and not (tier == 3 and any(c//10==3 and c%10//2==pos//2 for c in choices)):
                         choices.append(code); spent += cost
             extra.update(ApplySkillPage=1, TranscendSkillPage1=json.dumps(choices))
-            # Rune pages, rather than legacy equipment rune columns, are used by this client.
+            # Rune pages, rather than legacy equipment rune columns, are used by this game version.
             groups = (["RUNE_VITALITY"] * 3 if creature['TagType'] in (3,5)
                       else ["RUNE_FIERCE"] * 3) + ["RUNE_STAMINA", "RUNE_LIFE"]
             rune_page = []

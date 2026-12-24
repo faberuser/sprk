@@ -39,7 +39,7 @@ pub(super) async fn purchases(
     for stored in list(db, a, "product").await? {
         if let Some(&d) = by_index.get(&n(&stored, "ProductIndex")) {
             // Include a zero ledger after a reset, replacing yesterday's count
-            // in a client that has stayed connected across the reset boundary.
+            // in a game that has stayed connected across the reset boundary.
             out.push(if n(&stored, "Period") == period(d) { stored } else { ledger(db, a, d).await? });
         }
     }
@@ -375,7 +375,7 @@ pub(super) async fn execute(
         }
         "buy_payshop_product" => {
             let id = int(r, "Index")?;
-            // Older clients omit Quantity and continue to buy one offer.
+            // Older players omit Quantity and continue to buy one offer.
             let quantity = r.number("Quantity", 1)?;
             if !(1..=1000).contains(&quantity) {
                 return Err(rule("InvalidValue"));

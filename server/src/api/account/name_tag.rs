@@ -4,7 +4,7 @@
 //!
 //! Every query that shows a name selects `sprk_display_nick(account_id, nick)`
 //! (migration 0018), which prefixes tagged players' nicks with an invisible
-//! marker: `MARK_START <tag id> MARK_END`. The client (`SprkNameTag`) strips
+//! marker: `MARK_START <tag id> MARK_END`. The game (`SprkNameTag`) strips
 //! the marker from labels and draws the badge, fetching each tag's look once
 //! from `/sprk/name_tag/get`. Player input never carries markers
 //! ([`strip_markers`] runs on every parsed request), so tags cannot be faked.
@@ -55,8 +55,8 @@ fn tag_json(row: &sqlx::postgres::PgRow, with_icon: bool) -> Value {
     tag
 }
 
-/// Client: the look of up to 100 `TagIds` (JSON array). Unknown (deleted)
-/// tags are absent from `Tags`; the client then shows the plain name.
+/// For the game: the look of up to 100 `TagIds` (JSON array). Unknown (deleted)
+/// tags are absent from `Tags`; the game then shows the plain name.
 /// Every reply carries `"SprkNameTag":1` so an older server's generic
 /// fallback (which answers unknown routes with Success) is never mistaken
 /// for an answer.

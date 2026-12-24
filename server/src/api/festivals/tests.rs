@@ -83,14 +83,14 @@ async fn proposed_calendar_opens_the_expected_content() {
     assert_eq!(christmas.roulettes(), [1, 2, 3, 4]);
     assert_eq!(christmas.world_tree(), Some(day_of("2026-12-01") / DAY));
     assert_eq!(christmas.shop(46).unwrap().season(), day_of("2026-12-15") / DAY);
-    // The event bosses appear as World Boss skins, signalled to the client;
+    // The event bosses appear as World Boss skins, signalled to the game;
     // no standalone event boss is scheduled.
     assert!(christmas.bosses().is_empty());
     assert!(keys(&christmas).contains(&"christmas-boss".to_owned()));
     assert!(christmas.events().iter().any(|e| e["Condition"] == "SprkWorldBossChristmas"));
     assert!(Calendar::at(&s, at("2027-09-20 00:00:00"), Value::Null).events().iter()
         .any(|e| e["Condition"] == "SprkWorldBossMoonRabbit"));
-    // Lunar New Year announces a marker shop so the client can switch Orvel's map.
+    // Lunar New Year announces a marker shop so the game can switch Orvel's map.
     assert!(Calendar::at(&s, at("2027-02-06 12:00:00"), Value::Null).events().iter()
         .any(|e| e["BonusType"] == "EventShop" && e["Condition"] == "SprkLunarNewYear"));
     assert!(Calendar::at(&s, at("2027-02-14 23:59:59"), Value::Null).forge());

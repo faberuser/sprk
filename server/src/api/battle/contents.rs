@@ -1,7 +1,7 @@
 use super::*;
 
 // PunishmentRaidContext uses the native contents contract and OfflinePlay.
-// Adapt it to the shared transactional lifecycle without changing client combat.
+// Adapt it to the shared transactional lifecycle without changing game combat.
 pub(super) async fn execute(
     db: &mut PgConnection,
     s: &AppState,
@@ -74,7 +74,7 @@ pub(super) async fn execute(
         campaign::end(db, s, a, &request).await?
     };
     if action == "end_content" {
-        // The client Set method replaces its complete cross-group clear cache.
+        // The game Set method replaces its complete cross-group clear cache.
         out["PunishmentRaidInfos"] = json!(list(db, a, "punishment_raid").await?);
         out["OpenPunishmentRaidInfos"] = json!([get(db, a, "punishment_open", group).await?]);
     }

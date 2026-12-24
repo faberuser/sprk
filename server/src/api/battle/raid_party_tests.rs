@@ -712,9 +712,9 @@ async fn party_retry_unanimous_vote_restarts_the_room_without_charging_costs() {
     let room:String=crate::db::query_scalar("SELECT data FROM battle_rooms").fetch_one(&s.db).await.unwrap();
     assert_eq!(read_json::<Value>(&room).unwrap()["CoopRunId"],next);
     // Guests' old holds are released; like a native start, each guest's new
-    // hold is placed when that client confirms through begin_campaign.
+    // hold is placed when that game confirms through begin_campaign.
     assert_eq!(retry_holds(&s).await,held[..1].to_vec());
-    // Every client follows the native PartyBattleStart path into the new run.
+    // Every game follows the native PartyBattleStart path into the new run.
     for (i,user) in users.iter().enumerate() {
         let begun=call(&s,user,"campaign/begin_campaign",&args[i]).await;assert_eq!(begun["Result"],"Success","{begun}");
         let raw:String=crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND completed=0").bind(account(user)).fetch_one(&s.db).await.unwrap();
@@ -810,7 +810,7 @@ async fn party_retry_restarts_only_players_still_in_battle_and_needs_the_master(
 async fn crashed_player_relogin_mid_battle_leaves_room_and_battle_continues() {
     let (s,users,_,_worker,mut peers,old)=retry_fixture().await;
     let crashed=account(&users[2]);
-    // The crashed client's sockets are gone; it comes back with a full login.
+    // The crashed game's sockets are gone; it comes back with a full login.
     s.conquest.peers.remove(&crashed);
     super::super::party_messages::new_login(&s,crashed).await.unwrap();
     assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM battle_room_members WHERE account=$1").bind(crashed).fetch_one(&s.db).await.unwrap(),0);

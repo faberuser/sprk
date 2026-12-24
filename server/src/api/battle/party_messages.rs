@@ -636,7 +636,7 @@ pub(crate) async fn reconnect(s: &AppState, a: i64) -> Result<()> {
 
 /// A full game login creates a fresh PartyManager. JoinPartyNotice can update
 /// an existing room, but cannot initialize that manager or open its window.
-/// Leave the room here, even during its battle: a restarted client (for
+/// Leave the room here, even during its battle: a restarted game (for
 /// example after a crash) cannot rejoin that party, and a retained membership
 /// would hide invites and block creating rooms. The leave routes through the
 /// battle departure, so AI keeps the heroes and the others settle normally.
@@ -684,7 +684,7 @@ pub(crate) async fn after_room_request(
         let raid=action=="change_raid_room_info";
         let (name,body)=settings_notice(&room,raid,false);
         db.commit().await?;
-        // JoinPartyNotice only adds missing members in the native client.
+        // JoinPartyNotice only adds missing members in the native game.
         // Publish the committed settings even if the companion chat message
         // raced ahead of HTTP and was rebuilt from the previous room state.
         for receiver in ids {s.chat.notify(receiver,n(&room,"MasterAccountId"),name,body.clone());}

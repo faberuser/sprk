@@ -265,7 +265,7 @@ async fn assets_serve_version_patch_and_archives_by_hash() {
     let app = fixture.router().await;
     let base = "/updates/assets/StandaloneWindows";
 
-    // The client appends a random query string to defeat caches.
+    // The game appends a random query string to defeat caches.
     let response = request(&app, Method::GET, &format!("{base}/LastBuildVersion.txt?123"), None).await;
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");

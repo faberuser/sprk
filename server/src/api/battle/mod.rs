@@ -280,7 +280,7 @@ fn ids(r: &Request, key: &str, max: usize) -> Result<Vec<i64>> {
     if r.text(key).is_empty() {
         return Ok(vec![]);
     }
-    // BaseJsonMarshaler.EncodeArray serializes client integer arrays as strings.
+    // BaseJsonMarshaler.EncodeArray serializes game integer arrays as strings.
     let values: Vec<Value> = read_json(r.text(key)).map_err(|_| rule("InvalidHero"))?;
     let ids: Vec<i64> = values
         .iter()
@@ -417,7 +417,7 @@ async fn rewards(db: &mut PgConnection, s: &AppState, a: i64, r: Rewards) -> Res
     Ok(out)
 }
 /// Release withdrawn local battles on lobby return, including results
-/// never submitted by the client. Keep service-owned runs and other sessions intact.
+/// never submitted by the game. Keep service-owned runs and other sessions intact.
 pub(crate) async fn abandon_local_run_on_lobby(
     s: &AppState, a: i64, session: &str,
 ) -> Result<Value> {
@@ -435,7 +435,7 @@ pub(crate) async fn abandon_local_run_on_lobby(
     if let Some(old) = old {
         let mut entry: Value = read_json(&old.get::<String, _>("entry"))?;
         let request = &entry["Request"];
-        // A lobby return explicitly withdraws the local run even if the client
+        // A lobby return explicitly withdraws the local run even if the game
         // skipped its end request or the defeat report was rejected. Restricting
         // this to selected story/raid types left ordinary parties reserved until
         // relogin. Real dispatches live separately and are never removed here.
@@ -455,7 +455,7 @@ pub(crate) async fn abandon_local_run_on_lobby(
     Ok(out)
 }
 
-// The native client restores these managers from FirstLobby, not Login.
+// The native game restores these managers from FirstLobby, not Login.
 // Keep this snapshot read-only: opening costs and battle cleanup have their
 // own transactional entry points.
 pub(crate) async fn punishment_lobby_snapshot(s: &AppState, a: i64) -> Result<Value> {

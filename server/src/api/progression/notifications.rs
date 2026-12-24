@@ -9,7 +9,7 @@ use axum::{
 
 /// The native QuestManager queues every completed record it receives, even when
 /// unchanged. Login initializes its full state; later responses must be deltas.
-/// Keep the baseline per session so clients/accounts never consume each other's updates.
+/// Keep the baseline per session so players/accounts never consume each other's updates.
 pub(crate) fn subquest_updates(state: &AppState, session_key: &str, infos: &Value) -> Vec<Value> {
     let Some(session) = state.sessions.get(session_key) else { return Vec::new(); };
     let mut delivered = session.delivered_sub_quests.lock().unwrap_or_else(|e| e.into_inner());
@@ -98,7 +98,7 @@ pub async fn notify(State(state): State<AppState>, request: HttpRequest, next: N
     let updates = super::cache::get(&state, &session_key, account).await;
     match updates {
         Ok(mut updates) => {
-            // Section clients must not use the combined token: a lobby refresh
+            // Section players must not use the combined token: a lobby refresh
             // can replace just one section independently of that combined state.
             if headers.get("x-sprk-sections").is_some_and(|v| v == "1") {
                 // Moved, not copied: these sections are not read again below.
@@ -125,9 +125,9 @@ pub async fn notify(State(state): State<AppState>, request: HttpRequest, next: N
     }
 }
 
-/// A client acknowledges only a snapshot it has received. Lost responses and
-/// new sessions therefore cause a full resend. The native client merges
-/// AchievementInfos by index; only a client that asks for it
+/// A game acknowledges only a snapshot it has received. Lost responses and
+/// new sessions therefore cause a full resend. The native game merges
+/// AchievementInfos by index; only a game that asks for it
 /// (`x-sprk-achievement-delta`) is sent just the changed entries.
 const SNAPSHOT_FIELDS: [(&str, &str); 4] = [
     ("AchievementInfos", "AchievementInfos"),
@@ -182,7 +182,7 @@ pub(crate) fn remember_login_sections(state: &AppState, session: &str, achieveme
 /// Achievement lists recently delivered to one session: (section token, a
 /// digest of every entry by AchievementIndex), oldest first.
 pub(crate) type DeliveredAchievements = std::collections::VecDeque<(String, std::sync::Arc<std::collections::BTreeMap<i64, [u8; 16]>>)>;
-/// A client acknowledges the newest list it applied; a few older ones cover
+/// A game acknowledges the newest list it applied; a few older ones cover
 /// replies that were lost or are still in flight.
 const DELIVERED_ACHIEVEMENTS_KEPT: usize = 4;
 
@@ -215,10 +215,10 @@ fn achievement_delta(delivered: &std::sync::Mutex<DeliveredAchievements>, held: 
         .cloned().collect())
 }
 
-/// `login` holds tokens delivered by this session's login reply. A client
+/// `login` holds tokens delivered by this session's login reply. A game
 /// without its own token for a section is treated as holding that baseline,
 /// until the section is acknowledged or sent in full again (a full resend may
-/// be lost, so after it only the client's acknowledgement counts).
+/// be lost, so after it only the game's acknowledgement counts).
 #[cfg(test)]
 pub(crate) fn conditional_sections_after_login(value: &mut Value, session: &str, headers: &axum::http::HeaderMap,
     login: Option<&std::sync::Mutex<std::collections::BTreeMap<String, String>>>) {
@@ -226,11 +226,11 @@ pub(crate) fn conditional_sections_after_login(value: &mut Value, session: &str,
 }
 
 /// `conditional_sections_after_login`; with `delivered` (the session's recent
-/// achievement lists) and a client that merges partial lists
+/// achievement lists) and a game that merges partial lists
 /// (`x-sprk-achievement-delta: 1`), a changed achievement list carries only
-/// the entries that differ from the list the client holds: the one it
+/// the entries that differ from the list the game holds: the one it
 /// acknowledged, or else its login list. The token is always the full list's,
-/// so applying the reply leaves the client holding exactly that list.
+/// so applying the reply leaves the game holding exactly that list.
 pub(crate) fn conditional_sections_with_deltas(value: &mut Value, session: &str, headers: &axum::http::HeaderMap,
     login: Option<&std::sync::Mutex<std::collections::BTreeMap<String, String>>>,
     delivered: Option<&std::sync::Mutex<DeliveredAchievements>>) {
@@ -246,14 +246,14 @@ pub(crate) fn conditional_sections_with_deltas(value: &mut Value, session: &str,
         let token = section_token(session, wire, snapshot);
         let acknowledged = headers.get(header).and_then(|h| h.to_str().ok());
         let mut baseline = login.map(|m| m.lock().unwrap_or_else(|e| e.into_inner()));
-        // The list the client holds: acknowledged, or else the login reply's.
+        // The list the game holds: acknowledged, or else the login reply's.
         let held = acknowledged.map(str::to_owned).or_else(|| baseline.as_ref().and_then(|b| b.get(wire).cloned()));
         let delivered = baseline.as_ref().and_then(|b| b.get(wire)).is_some_and(|t| *t == token);
         if acknowledged.is_some() { if let Some(b) = baseline.as_mut() { b.remove(wire); } }
         if acknowledged == Some(token.as_str()) {
             value.as_object_mut().unwrap().remove(wire);
         } else if acknowledged.is_none() && delivered {
-            // Keep the token so the client acknowledges the login baseline.
+            // Keep the token so the game acknowledges the login baseline.
             value.as_object_mut().unwrap().remove(wire);
             value[name] = json!(token);
         } else {
@@ -292,7 +292,7 @@ fn append_snapshots(value: &mut Value, updates: &Value, session: &str, acknowled
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// The client merges AchievementInfos by index (`AccountAttrManager.Set`).
+    /// The game merges AchievementInfos by index (`AccountAttrManager.Set`).
     fn merge(held: &Value, reply: &Value) -> Value {
         let mut list: Vec<Value> = held.as_array().unwrap().clone();
         for entry in reply.as_array().unwrap() {
@@ -303,14 +303,8 @@ mod tests {
         }
         json!(list)
     }
-    /// The client asks for achievement deltas on every request.
     #[test]
-    fn the_client_opts_in_to_achievement_deltas() {
-        let source = include_str!("../../../../client/managed/SprkNetworkPerformance/SprkNetworkPerformance.cs");
-        assert!(source.contains("dictionary[\"X-SPRK-Achievement-Delta\"] = \"1\";"));
-    }
-    #[test]
-    fn opted_in_clients_get_only_changed_achievements_relative_to_the_list_they_hold() {
+    fn opted_in_players_get_only_changed_achievements_relative_to_the_list_they_hold() {
         let list = |progress: [i64; 3]| json!((1..=3).map(|i| json!({"AchievementIndex":i,"LastStep":0,"Achievement":progress[i as usize - 1]})).collect::<Vec<_>>());
         let (v1, v2, v3) = (list([0, 0, 0]), list([0, 5, 0]), list([0, 5, 9]));
         let token = |v: &Value| section_token("session", "AchievementInfos", v);
@@ -335,9 +329,9 @@ mod tests {
         let second = reply(&v3, &headers);
         assert_eq!(second["AchievementInfos"], json!([v3[2]]));
         assert_eq!(merge(&v2, &second["AchievementInfos"]), v3);
-        // That reply was lost: the client still acknowledges v2 and gets the same delta.
+        // That reply was lost: the game still acknowledges v2 and gets the same delta.
         assert_eq!(reply(&v3, &headers)["AchievementInfos"], second["AchievementInfos"]);
-        // An unknown list, a list without an entry it held, or a client that
+        // An unknown list, a list without an entry it held, or a game that
         // did not opt in gets everything.
         headers.insert("x-sprk-achievements", "0".repeat(64).parse().unwrap());
         assert_eq!(reply(&v3, &headers)["AchievementInfos"], v3);
@@ -361,7 +355,7 @@ mod tests {
         let login = std::sync::Mutex::new(std::collections::BTreeMap::from([("AchievementInfos".to_string(), token.clone())]));
         let mut headers = axum::http::HeaderMap::new();
         headers.insert("x-sprk-sections", "1".parse().unwrap());
-        // First reply after login: no client token, unchanged snapshot.
+        // First reply after login: no game token, unchanged snapshot.
         let mut first = json!({"AchievementInfos":achievements.clone()});
         conditional_sections_after_login(&mut first, "session", &headers, Some(&login));
         assert!(first.get("AchievementInfos").is_none());
@@ -370,12 +364,12 @@ mod tests {
         let mut foreign = json!({"AchievementInfos":achievements.clone()});
         conditional_sections_after_login(&mut foreign, "other", &headers, Some(&login));
         assert_eq!(foreign["AchievementInfos"], achievements);
-        // Legacy clients without section support always receive full data.
+        // Legacy players without section support always receive full data.
         let mut legacy = json!({"AchievementInfos":achievements.clone()});
         conditional_sections_after_login(&mut legacy, "session", &axum::http::HeaderMap::new(), Some(&login));
         assert_eq!(legacy["AchievementInfos"], achievements);
         // A changed snapshot is sent in full and ends the baseline, so a lost
-        // reply cannot leave the client relying on stale login data.
+        // reply cannot leave the game relying on stale login data.
         let changed = json!([{"AchievementIndex":1,"LastStep":3}]);
         let mut full = json!({"AchievementInfos":changed.clone()});
         conditional_sections_after_login(&mut full, "session", &headers, Some(&login));

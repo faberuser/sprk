@@ -1,4 +1,4 @@
-//! Client supporting APIs and authenticated battle-service integration.
+//! Supporting APIs and authenticated battle-service integration.
 use crate::{
     api::{
         inventory::item::{self, n, rule},

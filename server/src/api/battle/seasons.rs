@@ -394,7 +394,7 @@ mod daily_best_tests {
         assert_eq!(ranks[1]["Score"],i64::MAX-1);
     }
 }
-// The native campaign client leaves TotalDamage unset and reports received
+// The native campaign game leaves TotalDamage unset and reports received
 // damage on the persistent enemy at wave slot zero instead.
 fn native_world_boss_damage(end: &Request) -> Result<i64> {
     // WebServiceRequester escapes strings before WWWForm escapes them again.

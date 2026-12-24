@@ -1,6 +1,6 @@
 use super::*;
 // The native enum parser accepts strings only. Keep numeric storage for server
-// validation and encode enum fields at the client boundary.
+// validation and encode enum fields at the game boundary.
 pub(super) fn wire_room(room: &Value) -> Value {
     let mut out=room.clone();
     for key in ["DungeonType", "DungeonDifficulty"] {
@@ -275,7 +275,7 @@ pub(super) async fn execute(
         let mut args = r.0.clone();
         // Native Room Settings changes the level within the current raid.
         // The battle route comes from that raid row, never the old room or
-        // optional chapter/dungeon fields supplied by a client.
+        // optional chapter/dungeon fields supplied by a game.
         if family == "raid" { args.insert("RaidIndex".into(),n(&v,"RaidIndex").to_string()); }
         for key in [
             "RaidIndex",
@@ -408,7 +408,7 @@ pub(super) async fn validate_battle(
             return Err(rule("WrongMember"));
         }
     }
-    // The extracted client requires a separate real-time battle service for multiplayer.
+    // The extracted game requires a separate real-time battle service for multiplayer.
     // Do not charge entry or grant results until that service can confirm the match.
     if id > 0
         || r.number("MultiplayMasterId", 0)? > 0

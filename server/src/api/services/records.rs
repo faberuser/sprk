@@ -229,7 +229,7 @@ async fn honor(
     if !(1..=4).contains(&kind) || season < 0 {
         return Err(rule("Fail"));
     }
-    // Rank source is persisted server score state; no ranking payload is accepted from clients.
+    // Rank source is persisted server score state; no ranking payload is accepted from players.
     let source=match kind {
         1=>"SELECT account AS id,season,MAX(score) AS score,0 AS wins,0 AS losses,MAX(boss) AS idx FROM battle_scores WHERE family='world_boss' GROUP BY account,season",
         2=>"SELECT guild_id AS id,season,SUM(score)::bigint AS score,0 AS wins,0 AS losses,0 AS idx FROM guild_battle_scores WHERE kind='suppress' GROUP BY guild_id,season",

@@ -766,10 +766,10 @@ async fn subquest_requires_saved_dungeon_and_claims_once() {
         1
     );
 }
-/// The client counts chapter stars from the login dungeon list (battle_state),
+/// The game counts chapter stars from the login dungeon list (battle_state),
 /// so a clear saved only there must count toward the reward as well.
 #[tokio::test]
-async fn chapter_reward_counts_stars_the_client_is_shown() {
+async fn chapter_reward_counts_stars_the_game_is_shown() {
     let (s, u) = setup().await;
     let a = u.user_info.account_id;
     assert_eq!(

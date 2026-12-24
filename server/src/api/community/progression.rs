@@ -273,7 +273,7 @@ pub(super) async fn execute(
             };
             let cost = n(rule_v, "Gem");
             let amount = n(rule_v, "Amount");
-            // The client sends the price it showed; never charge a different one.
+            // The game sends the price it showed; never charge a different one.
             if cost <= 0 || amount <= 0 || int(r, "Gem")? != cost {
                 return Err(rule("Fail"));
             }
@@ -351,7 +351,7 @@ pub(super) async fn execute(
             if next["CanUpgrade"] != true || s.tables.arena_guild.find("GuildBuilding", &[("Index", id), ("Level", level + 1)]).is_none() {
                 return Err(rule("MaxGuildBuildingLevel"));
             }
-            // The client lets guilds stockpile materials into a building before
+            // The game lets guilds stockpile materials into a building before
             // reaching ReqGuildLevel and only gates the level-up itself (the
             // invest contract has no InvalidGuildLevel result).
             if action == "level_up_guild_building" && n(next, "ReqGuildLevel") > n(&info, "Level") {

@@ -24,8 +24,8 @@
     "TechnoEnchantKey": {"PeriodDays": 7, "GrantCount": 5, "Accumulate": true},
     "PunishmentRaidKey": {"PeriodDays": 7, "GrantCount": 1, "Accumulate": false},
     "EventHeroDungeonTicket": {"Accumulate": true},
-    "PetFeedKey": {"IntervalSeconds": 3600, "Note": "Local fallback; the extracted client identifies Regen but does not contain the server interval."},
-    "Sword3": {"IntervalSeconds": 1800, "InitialCount": 5, "Note": "Local fallback; the extracted client identifies Regen but does not contain the server interval."}
+    "PetFeedKey": {"IntervalSeconds": 3600, "Note": "Local fallback; the extracted game identifies Regen but does not contain the server interval."},
+    "Sword3": {"IntervalSeconds": 1800, "InitialCount": 5, "Note": "Local fallback; the extracted game identifies Regen but does not contain the server interval."}
   },
   "OrdealArenaWinPoint": 100,
   "TowerCarryCreatureTypes": [

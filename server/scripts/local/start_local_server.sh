@@ -48,21 +48,17 @@ import_local_env() {
 import_local_env "$project/.env"
 
 updates="$project/client-updates"
-# Without a local client update (a fresh clone), the update service downloads the
-# newest published release from GitHub once and verifies its signature. Existing
-# local releases are never replaced: this only happens when none exists.
+# Without a local game update, the update service downloads the release named by
+# SPRK_UPDATES_GITHUB_TAG once and verifies its signature. Existing local
+# releases are never replaced: this only happens when none exists.
 github_tag=''
 github_repo="${SPRK_UPDATES_GITHUB_REPO:-faberuser/sprk}"
 if [[ ! -f "$updates/stable/manifest.json" ]]; then
-    echo "No local client update yet. Looking up the newest client release of $github_repo on GitHub..."
-    if ! github_tag="$("$python_bin" "$project/client/scripts/release/latest_client_release.py" --repo "$github_repo" | tail -n 1)" \
-        || [[ -z "${github_tag//[[:space:]]/}" ]]; then
-        die "Could not find a published client release on GitHub ($github_repo). Check the internet connection, or publish
-a local client update: $python_bin client/scripts/release/publish_client_update.py --client ../sprk-client --output client-updates --version local-1"
-    fi
-    github_tag="$(printf '%s' "$github_tag" | tr -d '[:space:]')"
+    github_tag="${SPRK_UPDATES_GITHUB_TAG:-}"
+    [[ -n "$github_tag" ]] || die "No local game update in $updates. Set SPRK_UPDATES_GITHUB_TAG in .env to a published release."
     mkdir -p -- "$updates"
 fi
+unset SPRK_UPDATES_GITHUB_TAG
 
 port_in_use() {
     if command -v ss >/dev/null 2>&1; then
@@ -76,11 +72,6 @@ for port in 8080 8081; do
         die "Port $port is already in use. Close the existing local server before running start_server.sh."
     fi
 done
-
-# The native worker is a generated view of the installed client. Recreate it
-# after target cleanup, before paying for a build or starting any services.
-"$python_bin" "$project/server/scripts/worker/prepare_local_worker.py" \
-    || die 'Battle worker preparation failed; no services were started.'
 
 echo 'Starting server...'
 cargo build --release || die 'Server build failed; no services were started.'
@@ -135,10 +126,10 @@ if [[ -n "$github_tag" ]]; then
     update_env+=(
         SPRK_UPDATES_GITHUB_REPO="$github_repo"
         SPRK_UPDATES_GITHUB_TAG="$github_tag"
-        SPRK_UPDATES_PUBLIC_KEY_FILE="$project/config/client-update-public.pem"
+        SPRK_UPDATES_PUBLIC_KEY_FILE="$project/config/update-public.pem"
     )
     ready_attempts=7200
-    echo "Downloading and verifying client release $github_tag (about 400 MB, first start only)..."
+    echo "Downloading and verifying game release $github_tag (about 400 MB, first start only)..."
 fi
 env "${update_env[@]}" "$executable" >"$logs/updates.log" 2>"$logs/updates-error.log" </dev/null &
 update_pid=$!
@@ -167,7 +158,7 @@ export BATTLE_BIND=127.0.0.1
 export SPRK_WEBSOCKET_ORIGIN='ws://127.0.0.1:8080'
 export SPRK_GM_BIND='127.0.0.1:8082'
 export RUST_LOG="${RUST_LOG:-info,tower_http=debug}"
-# Clients download game assets from the local asset store (docs/game-assets.md).
+# The game downloads its assets from the local asset store.
 # Android needs it: without a patch CDN it has no asset list and stops at
 # "Ready AssetBundle". Set SPRK_ASSETS_CDN_URL=off to serve the empty /cdn/ patch.
 if [[ "${SPRK_ASSETS_CDN_URL:-}" == off ]]; then

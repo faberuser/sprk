@@ -1,13 +1,13 @@
-//! Apply the asset overlay of the pinned client release to the asset store at startup.
+//! Apply the asset overlay of the pinned game release to the asset store at startup.
 //!
 //! CI attaches `client-asset-overlay.json` (signed) and `client-asset-overlay.tar.gz`
-//! to each client release (client/scripts/release/asset_overlay.py). The overlay lists
+//! to each game release. The overlay lists
 //! the game assets the release carries, per platform: Windows files are the release's
 //! own, Android files are bundles converted in CI. When one differs from a platform's
 //! active asset version, the next version is written with those files replaced, so an
 //! edited asset reaches players without uploading the store. An Android file is
 //! applied only when its Windows source changed, so conversions made elsewhere (by
-//! `client/android/dev.py assets`) are never replaced by equivalent ones.
+//! an asset converter) are never replaced by equivalent ones.
 //!
 //! Failures never stop the update service: the active versions stay as they are.
 use super::github::{self, Release};
@@ -460,7 +460,7 @@ pub(super) async fn sync(
     work: &Path,
 ) -> Result<()> {
     if !release.assets.iter().any(|a| a.name == OVERLAY_MANIFEST) {
-        tracing::info!("Client release has no asset overlay");
+        tracing::info!("Game release has no asset overlay");
         return Ok(());
     }
     let manifest_asset = github::asset(release, OVERLAY_MANIFEST, repo, tag)?;

@@ -2,23 +2,23 @@
 //! shown instead of the leader hero's icon as their profile picture. The
 //! leader hero itself (lobby avatar, My Info card) is unaffected.
 //!
-//! The client (`SprkProfileImage`) crops and scales the picture before
+//! The game (`SprkProfileImage`) crops and scales the picture before
 //! uploading, so the server only checks that it is a PNG of a sensible size.
 //! Every reply carries `"SprkProfileImage":1`: the generic fallback answers
-//! unknown routes with Success, and the client must not mistake an older
+//! unknown routes with Success, and the game must not mistake an older
 //! server's fallback for a stored picture.
 use axum::{body::Bytes, extract::State, Json};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
 use crate::{api::system::request::Request, error::Result, state::AppState};
 
-/// Decoded PNG size limit; the client sends 256x256 pictures (usually < 200 KiB).
+/// Decoded PNG size limit; the game sends 256x256 pictures (usually < 200 KiB).
 pub(crate) const MAX_BYTES: usize = 512 * 1024;
 pub(crate) const MIN_SIDE: u32 = 16;
 pub(crate) const MAX_SIDE: u32 = 512;
 
 /// Checks the PNG signature, the IHDR dimensions and the IEND trailer.
-/// Pixel data is never decoded here; clients decode it with Texture2D.LoadImage.
+/// Pixel data is never decoded here; players decode it with Texture2D.LoadImage.
 fn validate(png: &[u8]) -> bool {
     png.len() <= MAX_BYTES && png_size(png).is_some_and(|(width, height)|
         (MIN_SIDE..=MAX_SIDE).contains(&width) && (MIN_SIDE..=MAX_SIDE).contains(&height))
@@ -52,7 +52,7 @@ pub async fn get(State(state): State<AppState>, body: Bytes) -> Result<Json<Valu
 
 /// Most players have no picture, so lists (friends, guild, chat, rankings) ask
 /// first which of up to 100 `AccountIds` (JSON array) have one, and at which
-/// `Version`; clients then `get` only new or changed pictures.
+/// `Version`; players then `get` only new or changed pictures.
 /// `Versions` maps account id (string) to version, for accounts with a picture.
 pub async fn list(State(state): State<AppState>, body: Bytes) -> Result<Json<Value>> {
     let req = Request::parse(&body)?;
@@ -205,7 +205,7 @@ mod tests {
             assert_eq!(seen.len(), 1, "{list_ids}");
             assert_eq!(seen[&a_id.to_string()], first);
         }
-        // Replacing changes the version, so clients re-download it.
+        // Replacing changes the version, so players re-download it.
         tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
         let second = set(State(s.clone()), form(&a, &image_field(&png(64, 64, 1)))).await.unwrap().0["Version"].clone();
         assert_ne!(second, first);
@@ -219,7 +219,7 @@ mod tests {
         assert!(list(State(s.clone()), Bytes::from(ids(&a_id.to_string()))).await.is_err());
     }
 
-    /// Through the real router and middleware: the client sends the largest
+    /// Through the real router and middleware: the game sends the largest
     /// accepted picture form-encoded (base64, then URL-escaped).
     #[tokio::test]
     async fn profile_image_routes_accept_the_largest_picture_through_the_game_router() {

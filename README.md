@@ -148,8 +148,8 @@ python -m unittest discover -s server/scripts -t . -p "test_*.py"
 [`server/README.md`](server/README.md) covers the local development server,
 configuration, tests, the native battle worker and GM tools.
 
-Commit to `development`, then open a pull request into `main`. Merging it builds
-the server image and redeploys the public server.
+Commit to `development`, then open a pull request into `main`. Pull requests run
+the server tests, and merging builds the server.
 
 ## Credits
 

@@ -626,7 +626,7 @@ async fn shakmeh_skip_clear_types_are_native_enum_names_in_the_lobby_response() 
     for (name, dungeon) in [("ChallengeTower", 1), ("MiddleShakmeh", 504), ("Shakmeh", 604), ("Eclipse", 20)] {
         assert!(records.iter().any(|v| v["SweepDungeonType"] == name && v["DungeonIndex"] == dungeon));
     }
-    // Conversion is only for the client; persistent numeric keys stay intact.
+    // Conversion is only for the game; persistent numeric keys stay intact.
     assert_eq!(
         get(&mut s.db.acquire().await.unwrap(), a, "top_clear", 9)
             .await
@@ -699,7 +699,7 @@ async fn shakmeh_skip_requires_clear_and_spends_two_tickets_and_one_daily_charge
 }
 
 #[tokio::test]
-async fn shakmeh_stage_two_win_and_skip_publish_the_empty_gauge_to_the_client() {
+async fn shakmeh_stage_two_win_and_skip_publish_the_empty_gauge_to_the_game() {
     let (s, u) = setup().await;
     let a = account(&u);
     for (c, d) in [(97, 2), (50000, 601)] {
@@ -1580,7 +1580,7 @@ async fn punishment_first_lobby_restores_paid_karma_and_boss_openings_after_relo
     .await
     .unwrap();
     // Login alone is insufficient: the native parser consumes these arrays in
-    // FirstLobby. Exercise the serialized response actually used by the client.
+    // FirstLobby. Exercise the serialized response actually used by the game.
     let login=json!(user::test_login(State(s.clone()),Bytes::from_static(b"LoginId=battle-test")).await.unwrap().0);
     let session=login["UserInfo"]["SessionKey"].as_str().unwrap();
     for _ in 0..2 {
@@ -1617,8 +1617,8 @@ async fn karma_defeat_with_empty_party_survivors_settles_once_without_refunding_
     assert_eq!(call(&s, &u, "contents/begin_content", begin).await["Result"], "Success");
     crate::db::query("UPDATE battle_runs SET started=started-60 WHERE account=$1").bind(a).execute(&s.db).await.unwrap();
     let end = "GroupIndex=101001&DungeonType=Karma&ChapterIndex=70101&DungeonIndex=1&DungeonDifficulty=0&Completed=false&ClearWave=5&EndWave=6&EndKillCount=0&TotalKillCount=31";
-    // The old client reported surviving enemies as heroes after a defeat. Keep
-    // rejecting that report; the patched client reports the empty party subset.
+    // The old game reported surviving enemies as heroes after a defeat. Keep
+    // rejecting that report; the patched game reports the empty party subset.
     assert_eq!(call(&s, &u, "contents/end_content", &format!("{end}&AliveHeroIndices=[\"99999\"]")).await["Result"], "HeroNotFound");
     let pending: i64 = crate::db::query_scalar("SELECT completed FROM battle_runs WHERE account=$1").bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(pending, 0);
@@ -2376,7 +2376,7 @@ async fn tower_sweep_continues_after_reset_then_repeats_historical_best() {
     assert_eq!(sweep["EndDungeonIndex"],5);
     assert_eq!(sweep["TowerInfoResult"]["CompletedFloor"],5);
     assert_eq!(sweep["StaminaResult"]["NewValue"],5);
-    assert_eq!(sweep["CampaignResults"].as_array().unwrap().len(),3,"Publish every skipped floor to the client");
+    assert_eq!(sweep["CampaignResults"].as_array().unwrap().len(),3,"Publish every skipped floor to the game");
     let cleared:Vec<(i64,i64)>=crate::db::query_as("SELECT dungeon_id,clear_count FROM campaign_progress WHERE account_id=$1 AND chapter_id=5001 ORDER BY dungeon_id").bind(a).fetch_all(&s.db).await.unwrap();
     assert_eq!(cleared,vec![(3,1),(4,1),(5,3)]);
     let tickets:i64=crate::db::query_scalar("SELECT count FROM items WHERE account_id=$1 AND item_index=120125").bind(a).fetch_one(&s.db).await.unwrap();
@@ -3032,7 +3032,7 @@ async fn hard_dragon_solo_requires_unlock_and_keeps_multiplayer_guard() {
         .execute(&s.db)
         .await
         .unwrap();
-    // The stale native client linked Fire Hard to 21, now a field raid.
+    // The stale native game linked Fire Hard to 21, now a field raid.
     // Reject that route without charging; the canonical 111 route below works.
     let stale_route = args.replace("RaidIndex=111", "RaidIndex=21");
     assert_eq!(call(&s, &u, "campaign/begin_campaign", &stale_route).await["Result"], "ContentsDisabled");
@@ -3574,7 +3574,7 @@ async fn all_field_raid_stages_settle_once_and_cap_shared_progress() {
 
 
 #[tokio::test]
-async fn world_boss_unranked_entry_and_zero_based_ranking_match_client() {
+async fn world_boss_unranked_entry_and_zero_based_ranking_match_game() {
     let (s,u) = setup().await;
     let a = account(&u);
     let args = format!("WorldBossIndex=3&Season={}",seasons::season(&s).0);
@@ -4167,7 +4167,7 @@ async fn central_neighborhood_exception_does_not_bypass_other_chapter_difficulty
 }
 
 #[tokio::test]
-async fn campaign_hero_exp_result_matches_client_display_contract() {
+async fn campaign_hero_exp_result_matches_game_display_contract() {
     let (s, u) = setup().await;
     let a = account(&u);
     // Three 3% costume EXP bonuses; level 1 with 10 local EXP levels up on 1-1.

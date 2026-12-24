@@ -64,7 +64,7 @@ pub(super) async fn deliver_notifications(state: &AppState) -> Result<usize> {
     for ((account,global),mail) in arrivals {
         state.chat.notify(account,0,"NewMailArrived",json!({"MailIndex":mail,"IsGlobal":global}));
     }
-    // Offline clients obtain the persistent inbox on login. These hints can be
+    // Offline players obtain the persistent inbox on login. These hints can be
     // retried safely after a crash; they never create or claim rewards.
     crate::db::query("DELETE FROM mail_notifications WHERE mail_id<=$1").bind(last_id).execute(&state.db).await?;
     Ok(rows.len())
@@ -332,8 +332,8 @@ async fn receive(state: AppState, body: Bytes, all: bool) -> Result<Json<Value>>
     let account = req.account(&state)?;
     deliver_globals(&state, account).await?;
     let id = req.number("MailIndex", 0)?;
-    // Updated clients opt in to per-mail commits while they drain the inbox.
-    // Legacy clients retain the existing all-or-nothing batch contract.
+    // Updated players opt in to per-mail commits while they drain the inbox.
+    // Legacy players retain the existing all-or-nothing batch contract.
     let until_full = all && matches!(req.text("ClaimUntilFull"), "true" | "True" | "1");
     let max = if all {
         req.number("MaxCount", 50)?.clamp(1, 100)

@@ -17,7 +17,7 @@ workspace containing this package, so builds go to the shared `target/`.
 | `gm.py`                      | GM command-line tool                                                       |
 | `scripts/local/`             | `start_server.bat` implementation                                          |
 | `scripts/database/`          | SQL type checks, diagnostics, SQLite→PostgreSQL copy                       |
-| `scripts/worker/`            | Native battle worker preparation and image smoke test                      |
+| `scripts/worker/`            | Battle worker image smoke test                                             |
 | `scripts/docker/`            | Container entrypoint, health check, image build helpers                    |
 | `scripts/performance/`       | HTTP latency measurement                                                   |
 
@@ -225,8 +225,8 @@ shows a player's name must select `sprk_display_nick` rather than the raw
 
 ## Docker image
 
-CI builds the image. To try the Compose stack with your own build, prepare
-`build-input/worker` with `server/scripts/worker/linux_worker.py`, then:
+To try the Compose stack with your own build, put a battle worker in
+`build-input/worker`, then:
 
 ```bash
 docker build -t sprk-server:local .

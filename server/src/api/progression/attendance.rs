@@ -48,7 +48,7 @@ fn from_rows(state: &AppState, view: &View, rows: &[(i64,i64,String,Option<Strin
         } else {
             count % max
         };
-        // The native client uses this as the next claimable day (not a count),
+        // The native game uses this as the next claimable day (not a count),
         // and reserves the login popup only when it is nonzero.
         c["AttendanceRewardableDays"] = json!(if today || finished { 0 } else { last + 1 });
         infos.push(json!({"AttendanceIndex":id,"CompletedDay":last,"LastRewardedDay":last,"CompletedTime":row.and_then(|r|r.3.clone()),"EndTime":c["EndDate"],"SuspendEndTime":null}));

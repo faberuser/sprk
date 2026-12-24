@@ -25,7 +25,7 @@ pub(crate) fn observation(path: &str) -> bool {
             | "/shop/get_shop_list"
             | "/shop/get_all_shop_item_purchase_count"
             | "/shop/list"
-            // Pay shop reads. The client polls refresh_right_away_product_info
+            // Pay shop reads. The game polls refresh_right_away_product_info
             // once a minute; each poll rebuilt the progression snapshot, fully
             // when it had expired (~4000 slow requests in two days). Their only write is the daily selection stock roll;
             // restock_select_shop_info spends Gems and stays covered.
@@ -137,20 +137,6 @@ mod tests {
             "/hero/new_future_mutation",
         ] {
             assert!(!observation(path) && !cosmetic(path), "{path}");
-        }
-    }
-
-    /// The client runs these requests concurrently with each other. Each must
-    /// be a server read path so it carries no ordered progression snapshot.
-    #[test]
-    fn client_parallel_reads_are_server_observations() {
-        let source = include_str!("../../../../client/managed/SprkNetworkPerformance/SprkNetworkPerformance.cs");
-        let start = source.find("parallelReads = new HashSet<string>").expect("client parallel read list");
-        let block = &source[start..start + source[start..].find("};").unwrap()];
-        let paths: Vec<&str> = block.split('"').skip(1).step_by(2).collect();
-        assert!(paths.len() >= 10, "{paths:?}");
-        for path in paths {
-            assert!(observation(&format!("/{path}")), "client parallelizes non-observation path {path}");
         }
     }
 }

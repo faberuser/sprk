@@ -36,7 +36,7 @@ impl BattleTable {
         let maze = serde_json::from_reader(std::fs::File::open(path.with_file_name("MazeClearRewardTable.json"))?)?;
         data.tables.insert("MazeClearReward".into(), maze);
         // The native per-stage Dispatch Battle Loot boxes, recovered from the
-        // client tables by server/scripts/tables/build_dispatch_boxes.py.
+        // game tables by server/scripts/tables/build_dispatch_boxes.py.
         let boxes = serde_json::from_reader(std::fs::File::open(path.with_file_name("DispatchRewardBoxes.json"))?)?;
         data.tables.insert("DispatchRewardBox".into(), boxes);
         let missions: Value = serde_json::from_reader(std::fs::File::open(path.with_file_name("MissionCompletionSupport.json"))?)?;
@@ -61,7 +61,7 @@ impl BattleTable {
             data.tables.insert(name.into(), rows.clone());
         }
         // SPRK party policy: two players can fill the eight-hero Challenge
-        // Raid roster. Match the client's RaidCoopLimits native-table bake.
+        // Raid roster. Match the game's RaidCoopLimits native-table bake.
         for raid in data.tables.get_mut("Raid").into_iter().flatten() {
             let index = raid["Index"].as_i64().unwrap_or(0);
             if (70001..=70016).contains(&index) && raid["Type"] == 7 {
@@ -76,7 +76,7 @@ impl BattleTable {
     pub fn load_with_rules(path: &Path, rules: &str) -> Result<Self, Box<dyn std::error::Error>> {
         let mut data: Self = serde_json::from_reader(std::fs::File::open(path)?)?;
         data.rules = serde_json::from_reader(std::fs::File::open(path.with_file_name(rules))?)?;
-        // The installed client patch distinguishes locked content from invalid rooms.
+        // The installed game patch distinguishes locked content from invalid rooms.
         for path in ["raid/join_raid_room","party_dungeon/join_party_dungeon_room","party_dungeon/wait_party_dungeon_room"] {
             if let Some(results)=data.contracts.get_mut(path).and_then(|c|c["Results"].as_array_mut()) {
                 if !results.iter().any(|v|v=="DungeonLocked") {results.push(Value::String("DungeonLocked".into()));}

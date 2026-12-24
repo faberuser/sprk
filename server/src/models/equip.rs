@@ -1,7 +1,7 @@
 use crate::db::RowExt;
 use serde::{Deserialize, Serialize};
 
-/// Equipment item info matching client's EquipItemInfo
+/// Equipment item info matching the game's EquipItemInfo
 /// Based on JM_NShared_EquipItemInfo.cs parsing
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]

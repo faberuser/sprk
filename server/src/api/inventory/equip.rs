@@ -11,7 +11,7 @@ use crate::{
 };
 
 /// Set equip request - equip items to a hero
-/// Client sends: HeroIndex, HeroPartIndex[], EquipItemSlotIndex[]
+/// The game sends: HeroIndex, HeroPartIndex[], EquipItemSlotIndex[]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct SetEquipRequest {

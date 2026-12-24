@@ -17,7 +17,7 @@ pub(crate) async fn redeem(db:&mut PgConnection,state:&AppState,account:i64,req:
             if saved.get::<String,_>("request")!=fields {return Err(rule("InvalidActionValue"));}
             let mut out:Value=serde_json::from_str(&saved.get::<String,_>("response")).map_err(|_|rule("InvalidActionValue"))?;
             // A retry acknowledges the original grant but refreshes current
-            // balances, including changes from another logged-in client.
+            // balances, including changes from another logged-in game.
             out["CurrencyResult"]=item::money(db,account,"Gem",0).await?;
             let item=crate::db::query("SELECT count,locked FROM items WHERE account_id=$1 AND item_index=2401").bind(account).fetch_optional(&mut *db).await?;
             out["ItemResult"]["NewCount"]=json!(item.as_ref().map(|r|r.get::<i32,_>("count")).unwrap_or(0));

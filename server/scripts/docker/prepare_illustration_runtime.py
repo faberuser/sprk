@@ -1,6 +1,6 @@
 """Reproduce the pinned illustration runtime and single-file NCNN model artifact.
 
-No model is installed into the client. The writable model is provisioned only
+No model is installed into the game. The writable model is provisioned only
 by an explicit viewer request. The runtime archive and Remacri files are hash-pinned.
 """
 import argparse
@@ -100,7 +100,7 @@ def write_model(server, version, model, descriptor):
         target.write_bytes(data)
 
 
-def prepare(archive: bytes, client: Path | None, server: Path | None):
+def prepare(archive: bytes, game: Path | None, server: Path | None):
     if hashlib.sha256(archive).hexdigest() != SHA256:
         raise ValueError("Illustration runtime archive hash mismatch")
     with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
@@ -119,14 +119,14 @@ def prepare(archive: bytes, client: Path | None, server: Path | None):
             "source": URL, "archive_sha256": SHA256,
         }
         if server:
-            # Retain the original immutable route for clients on older helpers.
+            # Retain the original immutable route for games with older helpers.
             write_model(server, VERSION, model, descriptor)
         model, descriptor = remacri()
-        if client:
-            client.mkdir(parents=True, exist_ok=True)
+        if game:
+            game.mkdir(parents=True, exist_ok=True)
             for name in ("realesrgan-ncnn-vulkan.exe", "vcomp140.dll"):
-                (client / name).write_bytes(read(name))
-            (client / "default-model.json").write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
+                (game / name).write_bytes(read(name))
+            (game / "default-model.json").write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
         if server:
             write_model(server, REMACRI_VERSION, model, descriptor)
         return descriptor
@@ -134,7 +134,7 @@ def prepare(archive: bytes, client: Path | None, server: Path | None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--client", type=Path, help="Managed/SprkIllustrationRuntime output directory")
+    parser.add_argument("--game", type=Path, help="Managed/SprkIllustrationRuntime output directory")
     parser.add_argument("--server", type=Path, help="Versioned server artifact root")
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--pack-model", type=Path, help="Package a compatible replacement; does not download or install it")
@@ -142,17 +142,17 @@ def main():
     parser.add_argument("--weights", type=Path)
     args = parser.parse_args()
     if args.pack_model:
-        if not (args.param and args.weights) or args.client or args.server:
-            parser.error("--pack-model requires --param and --weights, without --client/--server")
+        if not (args.param and args.weights) or args.game or args.server:
+            parser.error("--pack-model requires --param and --weights, without --game/--server")
         model = pack_model(args.param.read_bytes(), args.weights.read_bytes())
         with args.pack_model.open("xb") as output:
             output.write(model)
         print("Packaged " + INTERFACE + ": " + hashlib.sha256(model).hexdigest())
         return
-    if not (args.client or args.server):
-        parser.error("Specify --client and/or --server")
+    if not (args.game or args.server):
+        parser.error("Specify --game and/or --server")
     archive = args.archive.read_bytes() if args.archive else download([URL, (API_URL, {"Accept": "application/octet-stream"})], 100 * 1024**2)
-    print(json.dumps(prepare(archive, args.client, args.server), indent=2))
+    print(json.dumps(prepare(archive, args.game, args.server), indent=2))
 
 
 if __name__ == "__main__":

@@ -725,7 +725,7 @@ impl View {
 }
 
 /// Called only inside authenticated worker settlement, behind the existing
-/// run completion/retry guard. Client-supplied kill counts are never accepted.
+/// run completion/retry guard. Player-supplied kill counts are never accepted.
 pub(crate) async fn worker_defeats(
     db: &mut PgConnection,
     state: &AppState,

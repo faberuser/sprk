@@ -1,9 +1,9 @@
-//! Client housekeeping calls that carry no gameplay state.
+//! Device housekeeping calls that carry no gameplay state.
 use crate::{api::system::request::Request, error::Result, state::AppState};
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
 
-/// `user/ping`: the native client's periodic heartbeat (no parameters besides
+/// `user/ping`: the native game's periodic heartbeat (no parameters besides
 /// the common T1/T2/TEMP/SessionKey fields). It marks the session active for
 /// online status. Like the former fallback reply, it never fails: an expired
 /// session is reported by the next gameplay request instead.

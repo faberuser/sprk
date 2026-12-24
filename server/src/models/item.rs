@@ -18,7 +18,7 @@ pub(crate) struct ItemGrant {
     pub custom: i32,
 }
 
-/// Item info matching client's ItemInfo
+/// Item info matching the game's ItemInfo
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct ItemInfo {

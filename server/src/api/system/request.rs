@@ -1,4 +1,4 @@
-//! Form parsing shared by the APIs. Arrays are JSON strings in this client.
+//! Form parsing shared by the APIs. Arrays are JSON strings in this game.
 use crate::{
     error::{Result, ServerError},
     state::AppState,
@@ -8,7 +8,7 @@ use std::collections::{BTreeSet, HashMap};
 pub struct Request(pub HashMap<String, String>);
 impl Request {
     /// Unity's WWWForm emits one field per array element. Keep every element,
-    /// while also accepting JSON arrays used by API clients and tests.
+    /// while also accepting JSON arrays used by API callers and tests.
     pub fn parse_with_arrays(body: &[u8], array_fields: &[&str]) -> Result<Self> {
         let pairs: Vec<(String, String)> = serde_urlencoded::from_bytes(body)
             .map_err(|e| ServerError::InvalidRequest(e.to_string()))?;
@@ -74,11 +74,11 @@ impl Request {
     pub fn text(&self, key: &str) -> &str {
         self.0.get(key).map(String::as_str).unwrap_or("")
     }
-    /// Free text from the native client. `WebServiceRequester` escapes every
+    /// Free text from the native game. `WebServiceRequester` escapes every
     /// value with `WWW.EscapeURL` before `WWWForm` encodes it again, so
     /// non-ASCII text arrives as `%E3%85%8B` after form decoding. Undo that
     /// second layer (`+` is a space there; a literal `+` arrives as `%2B`).
-    /// Plain values from API clients and tests pass through unchanged.
+    /// Plain values from API callers and tests pass through unchanged.
     pub fn escaped_text(&self, key: &str) -> String {
         let raw = self.text(key);
         if !raw.contains('%') && !raw.contains('+') {

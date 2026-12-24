@@ -23,7 +23,7 @@ pub struct HeroShopTable {
     pub shops: HashMap<i32, Value>,
     pub shop_items: Vec<Value>,
     pub books: Vec<Value>,
-    // Later-client fixtures are retained only to test rejection of limit breaks.
+    // Later-version fixtures are retained only to test rejection of limit breaks.
     #[cfg(test)]
     pub limit_exp_items: Vec<Value>,
     #[cfg(test)]

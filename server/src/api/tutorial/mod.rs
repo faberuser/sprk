@@ -1,4 +1,4 @@
-//! Client-driven tutorial completion with atomic, replayable rewards.
+//! Game-driven tutorial completion with atomic, replayable rewards.
 use crate::api::battle::campaign_handlers::CurrencyResultInfo3;
 use crate::models::item::ItemGrant;
 use crate::{
@@ -497,7 +497,7 @@ async fn grant_rewards(
             "MaxStar": difficulty * 10 + row.get::<i32, _>("best_star"), "FirstRewardedDiff": 1 << difficulty, "ScenarioComplete": 1,
             "VisitedTime": row.get::<String, _>("completed_time"), "CompletedTime": row.get::<String, _>("completed_time"),
             "DailyCompletedCount": row.get::<i32, _>("clear_count"), "ResetCount": 0}));
-        // Only unlock real successors. The client derives their availability from the cleared node.
+        // Only unlock real successors. The game derives their availability from the cleared node.
         if state
             .tables
             .get_campaign_dungeon(chapter, dungeon + 1)
@@ -511,7 +511,7 @@ async fn grant_rewards(
 }
 
 /// Preserve the reward receipt on retry, but return current totals so an old
-/// request cannot undo later purchases, hero upgrades, or equipment changes in the client.
+/// request cannot undo later purchases, hero upgrades, or equipment changes in the game.
 async fn refresh_receipt(
     db: &mut PgConnection,
     account_id: i64,

@@ -21,7 +21,7 @@ async fn eclipse(
 ) -> Result<Value> {
     let mut decks = list(db, a, "eclipse_deck").await?;
     // Older emulator versions persisted JSON arrays inside this string. The
-    // native client splits it on commas, so normalize saved decks on reads too.
+    // native game splits it on commas, so normalize saved decks on reads too.
     for deck in &mut decks {
         deck["HeroIndices"] = json!(eclipse_hero_string(&eclipse_heroes(&deck["HeroIndices"])?));
     }
@@ -103,7 +103,7 @@ async fn eclipse(
 pub(super) fn eclipse_heroes(value: &Value) -> Result<Vec<i64>> {
     let text = value.as_str().ok_or_else(|| rule("Fail"))?.trim();
     let heroes = if text.starts_with('[') {
-        // Retain compatibility with existing API clients and saved decks.
+        // Retain compatibility with existing API callers and saved decks.
         let values: Vec<Value> = read_json(text).map_err(|_| rule("Fail"))?;
         values.iter().map(|v| v.as_i64()
             .or_else(|| v.as_str().and_then(|v| v.parse().ok()))
@@ -209,7 +209,7 @@ async fn ordeal(
         map = Value::Array(nodes(db, s, a).await?);
         map_changed = true;
     }
-    // The client keys BattlePlayerContainer by account ID; a mirror opponent
+    // The game keys BattlePlayerContainer by account ID; a mirror opponent
     // must not reuse the local player's ID or its creatures never spawn.
     // Repair saved maps too, without resetting their progress or hero snapshots.
     if let Some(nodes) = map.as_array_mut() {
@@ -511,7 +511,7 @@ async fn ordeal(
     out["SelectedTier"] = json!(["Bronze","Silver","Gold","Platinum","Diamond","Master","RoyalMaster","Challenger"]
         .get(n(&info,"SelectedTier") as usize).copied().unwrap_or("Bronze"));
     if action != "refresh_node" {
-        // The native client treats a nonempty node list as a selected tier.
+        // The native game treats a nonempty node list as a selected tier.
         // Publishing the generated map early skips select_tier entirely.
         out["OrdealNodeInfos"] = if info["Selected"] == true {
             map

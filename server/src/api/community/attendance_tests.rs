@@ -11,7 +11,7 @@ async fn guild_member_activity_tracks_checkins_and_long_lived_sessions() {
     let s=setup().await;let u=login(&s,"guild-activity").await;
     let a=n(&u["UserInfo"],"AccountId");let g=create(&s,&u,"Activity",1).await;
     let session=u["UserInfo"]["SessionKey"].as_str().unwrap();
-    // Simulate a client that logged in days ago and stayed connected.
+    // Simulate a game that logged in days ago and stayed connected.
     crate::db::query("UPDATE accounts SET last_login='2020-01-01 00:00:00',last_logout='2020-01-02 00:00:00' WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
     if let Some(mut entry)=s.sessions.get_mut(session) {entry.last_activity=chrono::Utc::now()-chrono::Duration::days(4);}
     let checked=call(&s,&u,"guild/set_guild_attendance","").await;

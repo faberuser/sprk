@@ -50,7 +50,7 @@ pub async fn acting_account(
 
 const GEM_RESULT: &[u8] = br#""CurrencyType":"Gem""#;
 
-/// The native client applies a Gem CurrencyResultInfo3 from its
+/// The native game applies a Gem CurrencyResultInfo3 from its
 /// NewSysGem/NewPayGem Field/Value pairs and ignores NewValue, so a Gem result
 /// without them sets both ruby partitions to 0 until the next ruby result or a
 /// relog. Every endpoint should build Gem results with `item::money`; this
@@ -87,7 +87,7 @@ async fn repair_gem_response(state: &crate::state::AppState, account: i64, path:
     }
 }
 
-/// A Gem currency *result* (it has NewValue) the native client cannot read.
+/// A Gem currency *result* (it has NewValue) the native game cannot read.
 fn broken_gem_result(v: &serde_json::Map<String, serde_json::Value>) -> bool {
     v.get("CurrencyType").and_then(|t| t.as_str()) == Some("Gem")
         && v.contains_key("NewValue")

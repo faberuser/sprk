@@ -6,7 +6,7 @@ const EPOCH: i64 = 1767628800; // Monday 2026-01-05 16:00 UTC, archived weekly o
 const WEEK: i64 = 7 * 86400;
 // Seasons are eight weekly sessions, counted from the server's first season
 // week (session 10041, starting 2026-10-19). Earlier sessions belong to season 0.
-// Clients prefer these server-sent seasons over native archived rows.
+// Games prefer these server-sent seasons over native archived rows.
 const SEASON_WEEKS: i64 = 8;
 const FIRST_SEASON_SESSION: i64 = 10041;
 
@@ -40,7 +40,7 @@ impl Session {
     }
 }
 // Calendar definitions belong to the server, alongside registration and battle
-// timing. The client receives ordinary native DTOs, without generating table rows.
+// timing. The game receives ordinary native DTOs, without generating table rows.
 // The native ban list and portal read every session of a season, so whole
 // seasons are sent: the current one plus those of the requested and previous session.
 fn session_definitions(s: &AppState, session: Session, requested: i64) -> Result<Value> {

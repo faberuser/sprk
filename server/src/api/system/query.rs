@@ -83,10 +83,10 @@ pub struct VersionedHost {
     pub server: Vec<AppServerInfo>,
 }
 
-/// The client's patch CDN for one platform. With `SPRK_ASSETS_CDN_URL` set
+/// The game's patch CDN for one platform. With `SPRK_ASSETS_CDN_URL` set
 /// (the update service's `/updates/assets/` URL), each platform gets its own
 /// assets under it; otherwise the game's empty `/cdn/` patch is used.
-/// The launcher (Windows) and the Android bootstrap install code; the game
+/// The updater (Windows) and the Android bootstrap install code; the game
 /// downloads its assets from here on every platform.
 fn cdn_url(scheme_host: &str, platform: &str) -> String {
     match std::env::var("SPRK_ASSETS_CDN_URL") {
@@ -99,9 +99,9 @@ fn assets_cdn_url(base: &str, platform: &str) -> String {
     format!("{}/{platform}/", base.trim_end_matches('/'))
 }
 
-/// Handle initial host query from client
-/// The client fetches this URL to get the list of available game servers
-/// Paths: /host.json (launcher) and /sprk/live/{version}/{hostfile} (QueryHost
+/// Handle initial host query from game
+/// The game fetches this URL to get the list of available game servers
+/// Paths: /host.json (updater) and /sprk/live/{version}/{hostfile} (QueryHost
 /// fallback in resources.assets).
 /// 
 /// IMPORTANT: Response must be an ARRAY of VersionedHost objects
@@ -111,7 +111,7 @@ pub async fn get_host_info() -> Json<Vec<VersionedHost>> {
     let use_https = std::env::var("SERVER_HTTPS").map(|v| v == "true").unwrap_or(false);
     let scheme = if use_https { "https" } else { "http" };
     let server_name = std::env::var("SERVER_NAME").unwrap_or_else(|_| "Local".to_string());
-    // LoginServer must end with / as client appends paths directly
+    // LoginServer must end with / as the game appends paths directly
     let login_server = std::env::var("LOGIN_SERVER")
         .unwrap_or_else(|_| format!("{scheme}://{host}/"));
     let scheme_host = format!("{scheme}://{host}");

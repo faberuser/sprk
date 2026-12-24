@@ -1,4 +1,4 @@
-//! Fetch exactly the client release pinned to this server image, before listening.
+//! Fetch exactly the game release pinned to this server image, before listening.
 use anyhow::{ensure, Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use flate2::read::GzDecoder;
@@ -41,7 +41,7 @@ impl Config {
             return Ok(None);
         }
         let repo = std::env::var("SPRK_UPDATES_GITHUB_REPO")
-            .context("SPRK_UPDATES_GITHUB_REPO is required with a pinned client release")?;
+            .context("SPRK_UPDATES_GITHUB_REPO is required with a pinned game release")?;
         let parts: Vec<_> = repo.split('/').collect();
         ensure!(
             parts.len() == 2 && parts.iter().all(|p| super::valid_identifier(p)),
@@ -51,7 +51,7 @@ impl Config {
             tag.strip_prefix("client-")
                 .is_some_and(super::valid_identifier)
                 && super::valid_identifier(&tag),
-            "Client release tag must be client-<version>"
+            "Release tag must be client-<version>"
         );
         let public_key = match std::env::var("SPRK_UPDATES_PUBLIC_KEY")
             .ok()
@@ -60,8 +60,8 @@ impl Config {
             Some(key) => key,
             None => {
                 let path = std::env::var("SPRK_UPDATES_PUBLIC_KEY_FILE")
-                    .unwrap_or_else(|_| "config/client-update-public.pem".into());
-                fs::read_to_string(path).context("Unable to read the client release public key")?
+                    .unwrap_or_else(|_| "config/update-public.pem".into());
+                fs::read_to_string(path).context("Unable to read the game release public key")?
             }
         };
         ensure!(
@@ -164,10 +164,10 @@ pub(super) fn verify_signed(raw: &[u8], public_key: &str, scratch: &Path) -> Res
             "payload.json",
         ])
         .output()
-        .context("OpenSSL is required to verify client releases")?;
+        .context("OpenSSL is required to verify game releases")?;
     ensure!(
         output.status.success(),
-        "Client manifest signature verification failed"
+        "Game manifest signature verification failed"
     );
     let signed: serde_json::Value = serde_json::from_slice(&payload)?;
     let mut convenience = outer.clone();
@@ -192,7 +192,7 @@ fn verify_manifest(raw: &[u8], public_key: &str, scratch: &Path) -> Result<Manif
         super::valid_identifier(&manifest.version),
         "Invalid release version"
     );
-    ensure!(!manifest.files.is_empty(), "Empty client release");
+    ensure!(!manifest.files.is_empty(), "Empty game release");
     let mut paths = HashSet::new();
     for item in &manifest.files {
         ensure!(
@@ -283,7 +283,7 @@ pub(super) async fn fetch(
             match download(client, url, *accept, path, limit).await {
                 Ok(()) => return Ok(()),
                 Err(error) => {
-                    tracing::warn!(attempt = round + 1, %url, error = %format!("{error:#}"), "Client release download failed");
+                    tracing::warn!(attempt = round + 1, %url, error = %format!("{error:#}"), "Game release download failed");
                     retry |= transient(&error);
                     last = Some(error);
                 }
@@ -339,12 +339,12 @@ pub(super) fn asset<'a>(release: &'a Release, name: &str, repo: &str, tag: &str)
 }
 
 pub(super) async fn sync(root: PathBuf, config: Config) -> Result<()> {
-    tracing::info!(repo = %config.repo, tag = %config.tag, "Checking pinned client release before startup");
+    tracing::info!(repo = %config.repo, tag = %config.tag, "Checking pinned game release before startup");
     // The OS releases this lock even if startup is killed during a download.
     // Publishing happens on the workstation; do not run that publisher here.
     ensure!(
         !root.join(".publish-lock").exists(),
-        "A client publisher lock exists on the sync host"
+        "A game publisher lock exists on the sync host"
     );
     let lock = File::options()
         .read(true)
@@ -353,7 +353,7 @@ pub(super) async fn sync(root: PathBuf, config: Config) -> Result<()> {
         .truncate(false)
         .open(root.join(".github-sync.lock"))?;
     lock.try_lock()
-        .context("Another client startup sync is running")?;
+        .context("Another game startup sync is running")?;
     // Only this reserved directory is reused, under the exclusive OS lock.
     // A process killed mid-download must not leave an ever-growing set of blobs.
     let work = root.join(".github-sync-staging");
@@ -364,7 +364,7 @@ pub(super) async fn sync(root: PathBuf, config: Config) -> Result<()> {
         );
         fs::remove_dir_all(&work)?;
     }
-    fs::create_dir(&work).context("Client update storage must be writable")?;
+    fs::create_dir(&work).context("Game update storage must be writable")?;
     let _work = Temporary(work.clone());
     let cached = root.join("releases").join(
         config
@@ -382,7 +382,7 @@ pub(super) async fn sync(root: PathBuf, config: Config) -> Result<()> {
         verify_files(&cached, &manifest)?;
         verify_assets(&root, &manifest)?;
         promote(&root, &work, &raw)?;
-        tracing::info!(version = %manifest.version, "Verified cached pinned client release; no download needed");
+        tracing::info!(version = %manifest.version, "Verified cached pinned game release; no download needed");
         // The overlay needs GitHub; the cached release keeps serving without it.
         let client = http_client()?;
         match release_info(&client, &config, &work).await {
@@ -448,7 +448,7 @@ pub(super) async fn sync(root: PathBuf, config: Config) -> Result<()> {
     promote(&root, &work, &raw)?;
     apply_overlay(&root, &config, &manifest, &work, &client, &release).await;
     cleanup_after_activation(&root, &manifest.version, &config.public_key, &work);
-    tracing::info!(version = %manifest.version, "Pinned client release verified and ready; starting update service");
+    tracing::info!(version = %manifest.version, "Pinned game release verified and ready; starting update service");
     Ok(())
 }
 
@@ -520,7 +520,7 @@ async fn apply_overlay(
 fn cleanup_after_activation(root: &Path, active: &str, public_key: &str, scratch: &Path) {
     // A cleanup failure must not take a successfully verified update offline.
     if let Err(error) = prune_releases(root, active, public_key, scratch) {
-        tracing::warn!(%error, "Client release cleanup could not finish");
+        tracing::warn!(%error, "Game release cleanup could not finish");
     }
     match prune_assets(root, public_key, scratch, OBJECT_GRACE) {
         Ok((versions, objects)) => {
@@ -532,7 +532,7 @@ fn cleanup_after_activation(root: &Path, active: &str, public_key: &str, scratch
 
 /// Every asset object a release pins must be in the store before it is served;
 /// players would otherwise fail mid-update. Sizes are checked here (hashes were
-/// checked when publishing, and the launcher verifies every download).
+/// checked when publishing, and the updater verifies every download).
 fn verify_assets(root: &Path, manifest: &Manifest) -> Result<()> {
     let objects = root.join("assets").join("objects");
     let mut missing = 0usize;
@@ -755,9 +755,9 @@ fn prune_releases(root: &Path, active: &str, public_key: &str, scratch: &Path) -
         fs::remove_dir_all(&path)
             .with_context(|| format!("Unable to remove old release {version}"))?;
         removed += 1;
-        tracing::info!(release = %version, "Removed old client release");
+        tracing::info!(release = %version, "Removed old game release");
     }
-    tracing::info!(active, removed, "Client release cleanup complete; retaining active and up to two most recent other releases");
+    tracing::info!(active, removed, "Game release cleanup complete; retaining active and up to two most recent other releases");
     Ok(removed)
 }
 

@@ -39,16 +39,16 @@ RUN apt-get update \
     && mkdir /data \
     && chown sprk:sprk /data
 COPY server/tables /app/tables
-COPY config/client-update-public.pem /app/client-update-public.pem
+COPY config/update-public.pem /app/update-public.pem
 COPY --from=illustration-model /models /app/illustration-models
 COPY --chown=sprk:sprk build-input/worker /opt/sprk-worker
 COPY --chmod=755 server/scripts/docker/docker-entrypoint.sh /usr/local/bin/sprk-entrypoint
 COPY --chmod=755 server/scripts/docker/docker-battle-worker.sh /usr/local/bin/sprk-battle-worker
 COPY --chmod=755 server/scripts/docker/docker-healthcheck.sh /usr/local/bin/sprk-healthcheck
-ARG CLIENT_UPDATE_TAG=""
-ARG CLIENT_UPDATE_REPO=""
-ENV SPRK_UPDATES_GITHUB_TAG=${CLIENT_UPDATE_TAG} SPRK_UPDATES_GITHUB_REPO=${CLIENT_UPDATE_REPO}
-ENV SPRK_UPDATES_PUBLIC_KEY_FILE=/app/client-update-public.pem
+ARG GAME_UPDATE_TAG=""
+ARG GAME_UPDATE_REPO=""
+ENV SPRK_UPDATES_GITHUB_TAG=${GAME_UPDATE_TAG} SPRK_UPDATES_GITHUB_REPO=${GAME_UPDATE_REPO}
+ENV SPRK_UPDATES_PUBLIC_KEY_FILE=/app/update-public.pem
 ENV SPRK_ILLUSTRATION_MODELS_DIR=/app/illustration-models
 ENV SPRK_SERVICE_MODE=game GAME_TABLES_PATH=/app/tables PORT=8080
 WORKDIR /data
@@ -61,7 +61,7 @@ ENTRYPOINT ["sprk-entrypoint"]
 FROM runtime-base AS runtime
 COPY --from=build /build/target/release/sprk-server /usr/local/bin/sprk-server
 
-# Deployment consumes the binary artifact compiled in parallel with the client.
+# Deployment consumes the binary artifact compiled beforehand.
 FROM runtime-base AS precompiled-production
 COPY --chmod=755 build-input/server/sprk-server /usr/local/bin/sprk-server
 

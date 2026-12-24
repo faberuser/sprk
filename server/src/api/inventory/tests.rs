@@ -686,7 +686,7 @@ async fn mail_achievement_token_failed_use_rolls_back_and_login_recovers_once() 
 }
 
 #[tokio::test]
-async fn potions_use_client_amounts_and_full_recovery_uses_displayed_capacity() {
+async fn potions_use_game_amounts_and_full_recovery_uses_displayed_capacity() {
     let (state, u) = setup().await;
     let (id, p) = potion(&state, 1);
     put(&state, &u, id, 3).await;
@@ -1475,7 +1475,7 @@ async fn crafting_spends_table_materials_and_gold_and_rejects_forged_outputs() {
 #[tokio::test]
 async fn restored_crafting_all_active_archive_recipes_pay_exact_costs_and_deliver_outputs() {
     let (state,u)=setup().await;
-    let archived:Vec<Value>=serde_json::from_str(include_str!("../../../tests/fixtures/client/RestoredCrafting.json")).unwrap();
+    let archived:Vec<Value>=serde_json::from_str(include_str!("../../../tests/fixtures/game/RestoredCrafting.json")).unwrap();
     assert_eq!(archived.iter().filter(|r|r["IsOpen"]==true).count(),101);
     for recipe in archived.iter().filter(|r|r["IsOpen"]==true) {
         let id=item::n(recipe,"CraftIndex") as i32;
@@ -2239,7 +2239,7 @@ async fn equipment_storage_and_sales_check_ownership_equipped_state_and_locks() 
 
 #[tokio::test]
 async fn selling_a_full_expanded_bag_succeeds_in_one_request() {
-    // A fully expanded bag holds 1400 pieces and the client sends every
+    // A fully expanded bag holds 1400 pieces and the game sends every
     // selected piece in one request; 1100 used to fail with HTTP 400.
     let (state, u) = setup().await;
     let a = u.user_info.account_id;
@@ -2605,11 +2605,11 @@ async fn soul_stone_selectors_use_stackable_response_and_cannot_fake_equipment()
 #[tokio::test]
 async fn kings_pass_artifacts_are_selectable_from_normal_and_lua_tickets_only() {
     let (s,u)=setup().await;
-    let resource:Value=serde_json::from_str(include_str!("../../../tests/fixtures/client/ArtifactSelectorPools.json")).unwrap();
+    let resource:Value=serde_json::from_str(include_str!("../../../tests/fixtures/game/ArtifactSelectorPools.json")).unwrap();
     for ticket in [3030,2013] {
         let pool=&s.tables.inventory.equipment_selectors[&ticket]["ItemIndices"];
-        let client=resource.as_array().unwrap().iter().find(|row|row["ItemIndex"]==ticket).unwrap();
-        assert_eq!(*pool,client["Choices"],"Client/server selector pools must agree");
+        let expected=resource.as_array().unwrap().iter().find(|row|row["ItemIndex"]==ticket).unwrap();
+        assert_eq!(*pool,expected["Choices"],"Game/server selector pools must agree");
         put(&s,&u,ticket,3).await;
         let denied=item::use_weapon_unique_select_item(State(s.clone()),form(&u,
             &format!("ItemIndex={ticket}&ItemCount=1&WeaponUniqueItemIndex=150999"))).await.unwrap().0;

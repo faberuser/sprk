@@ -264,7 +264,7 @@ async fn execute(
             .ok_or_else(|| rule("ItemDataNotFound"))?;
         // Native rotating ShopListItemInfo has no per-item currency or price.
         // Cached stock can originate in another shop's catalog, but its source
-        // overrides are not shown by the client and must not affect the charge.
+        // overrides are not shown by the game and must not affect the charge.
         let cost_type = if !rotating && n(row, "BuyCostTypeForItem") > 0 {
             n(row, "BuyCostTypeForItem")
         } else {

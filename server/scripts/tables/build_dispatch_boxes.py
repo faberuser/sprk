@@ -8,7 +8,7 @@ The native claim responses (RequestCompleteDispatch, CancelDispatch) carry
 ItemResults and currencies but no equipment, so this is the only way they could
 deliver the stage's gear.
 
-The client tables keep every box, its contents and a RewardTable row that
+The game tables keep every box, its contents and a RewardTable row that
 grants exactly one box (550001-550401), but nothing names the box of a stage:
 that link lived in the original server. This script rebuilds it from contents.
 A stage's loot is its DropRewardIndex_<difficulty> plus, for a raid, the solo
@@ -18,7 +18,7 @@ best. Loot the box does not contain must be a fixed count of a plain item
 the box. Stages with no such box (story Hard and Very Hard) are left out, and
 the server pays their loot directly as before.
 
-Inputs are decoded client tables, one JSON file per table: either a list of
+Inputs are decoded game tables, one JSON file per table: either a list of
 rows (from `output/MessagePack`) or a JitTables dump
 (`{"upsert": [...]}`). Needed: RewardTable, PackageItemTable,
 CampaignDungeonTable, RaidTable, ItemTable (numbered chunks such as
@@ -122,7 +122,7 @@ def build(tables: Path) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--tables", type=Path, required=True, help="folder of decoded client table JSON")
+    parser.add_argument("--tables", type=Path, required=True, help="folder of decoded game table JSON")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     rows = build(args.tables)

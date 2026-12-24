@@ -532,7 +532,7 @@ pub(super) mod tests {
         worker_packet(&s,"arena-worker","WorkerResult",result.clone()).await.unwrap();
         worker_packet(&s,"arena-worker","WorkerResult",result).await.unwrap();
         // Native arena can finish with no further PingReq at all. Waiting for
-        // BattleStopped=true used to leave both clients on the frozen field.
+        // BattleStopped=true used to leave both players on the frozen field.
         for (i,c) in clients.iter_mut().enumerate() {
             assert_eq!(c.recv("BattleResultNot").await["Win"],i==0);
             c.send("PingReq",json!({"RequestId":5,"BattleStopped":true,"ReplayWaveIndex":1})).await;

@@ -1,6 +1,6 @@
 {
   "Provenance": {
-    "Source": "Retained client tables; string pool resolved from native MonthlyHeroTable.jit",
+    "Source": "Retained game tables; string pool resolved from native MonthlyHeroTable.jit",
     "MonthlyHeroJitSha256": "d6417eb5638d4434909c702d59fa23dcfe84d3a05c52bb03a1b8c89ee1f1b5f8",
     "MonthlyHeroDecodedSha256": "c1b0fc12093bd4ac38d746a33b34eb587db81bda302cd53696c8f583ba8d9cbf",
     "SubStoryDecodedSha256": "5714045f76f883b63326143d16a5c3636811cfbfc02b3e98d4b0ee8e6a472fff",

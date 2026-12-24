@@ -17,9 +17,9 @@ use crate::{
     state::AppState,
 };
 
-/// Login request matching client's NShared.Login.Request
+/// Login request matching the game's NShared.Login.Request
 /// Note: Form data always comes as strings, so we accept all as String and parse later
-/// Many fields are reserved for future use (client sends them but we don't process yet)
+/// Many fields are reserved for future use (the game sends them but we don't process yet)
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 #[allow(dead_code)]
@@ -49,7 +49,7 @@ pub struct LoginRequest {
     pub session_key: Option<String>,
 }
 
-/// Stamina result info matching client's NShared.StaminaResultInfo
+/// Stamina result info matching the game's NShared.StaminaResultInfo
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "PascalCase")]
 pub struct StaminaResultInfo {
@@ -65,7 +65,7 @@ pub struct StaminaResultInfo {
     pub is_hide: bool,
 }
 
-/// Tutorial info matching client's NShared.TutorialInfo
+/// Tutorial info matching the game's NShared.TutorialInfo
 #[derive(Debug, Serialize, Clone)]
 #[serde(rename_all = "PascalCase")]
 pub struct TutorialInfo {
@@ -74,7 +74,7 @@ pub struct TutorialInfo {
     pub completed_time: Option<String>,
 }
 
-/// Player hero friendly info matching client's NShared.PlayerHeroFriendlyInfo
+/// Player hero friendly info matching the game's NShared.PlayerHeroFriendlyInfo
 #[derive(Debug, Serialize, Clone, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct PlayerHeroFriendlyInfo {
@@ -95,7 +95,7 @@ pub struct PlayerHeroFriendlyInfo {
     pub last_roulette_time: Option<String>,
 }
 
-/// Chapter dungeon info matching client's NShared.ChapterDungeonInfo
+/// Chapter dungeon info matching the game's NShared.ChapterDungeonInfo
 #[derive(Debug, Serialize, serde::Deserialize, Clone)]
 #[serde(rename_all = "PascalCase")]
 pub struct ChapterDungeonInfo {
@@ -112,7 +112,7 @@ pub struct ChapterDungeonInfo {
     pub reset_count: i32,
 }
 
-/// Login response matching client's NShared.Login.Response
+/// Login response matching the game's NShared.Login.Response
 #[derive(Debug, Serialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct LoginResponse {
@@ -158,7 +158,7 @@ pub struct LoginResponse {
     // Additional required fields
     pub stamina_results: Vec<StaminaResultInfo>,
     pub tutorials: Vec<TutorialInfo>,
-    // Always include these arrays (even when empty) - client expects keys to exist
+    // Always include these arrays (even when empty) - game expects keys to exist
     pub equip_items: Vec<EquipItemInfo>,
     pub shop_list_items: Vec<serde_json::Value>,
     pub shop_restock_times: Vec<serde_json::Value>,
@@ -172,7 +172,7 @@ pub struct LoginResponse {
     pub server_name: String,
     // Critical field - account creation time
     pub created_time: String,
-    // Additional arrays that the client expects (always include even when empty)
+    // Additional arrays that the game expects (always include even when empty)
     pub message_server_info: serde_json::Value,
     pub friend_infos: Vec<serde_json::Value>,
     pub friend_invitor_infos: Vec<serde_json::Value>,
@@ -230,7 +230,7 @@ pub struct LoginResponse {
     pub team_level_buff_infos: Vec<serde_json::Value>,
     pub equip_storage_slot_infos: Vec<serde_json::Value>,
     pub pet_infos: Vec<serde_json::Value>,
-    // Hero friendly info - CRITICAL: client crashes if null
+    // Hero friendly info - CRITICAL: game crashes if null
     pub hero_friendly_info: PlayerHeroFriendlyInfo,
 }
 
@@ -281,7 +281,7 @@ fn parse_login_request(body: &str) -> LoginRequest {
 }
 
 /// Handle login request
-/// Note: Client sends form-urlencoded data, not JSON
+/// Note: The game sends form-urlencoded data, not JSON
 pub async fn login(
     State(state): State<AppState>,
     body: Bytes,
@@ -353,8 +353,8 @@ pub async fn login(
                 .execute(&mut *tx).await?;
 
             // New users start with empty tutorial progress
-            // Tutorials will be triggered by EventTriggers in the client
-            // The client will call begin_tutorial and complete_tutorial endpoints
+            // Tutorials will be triggered by EventTriggers in the game
+            // The game will call begin_tutorial and complete_tutorial endpoints
             
             // Send welcome mail
             crate::db::query(
@@ -484,7 +484,7 @@ pub async fn login(
     let mut stamina_results: Vec<StaminaResultInfo> = vec![];
 
     // Fetch tutorial progress - only return completed tutorials
-    // The client expects an array of TutorialInfo with TutorialIndex and CompletedTime
+    // The game expects an array of TutorialInfo with TutorialIndex and CompletedTime
     let tutorial_rows = crate::db::query(
         "SELECT tutorial_index, completed_time FROM tutorial_progress WHERE account_id = $1 AND is_completed = 1"
     )
@@ -547,12 +547,12 @@ pub async fn login(
     // IMPORTANT: Chapter 1 has MinDifficulty = Normal (1), not Easy (0)!
     // This affects the MaxStar encoding:
     //   - Normal difficulty (1) with 3 stars = 1*10 + 3 = 13
-    //   - The client checks: (MaxStar / 10) >= MinDifficulty
+    //   - The game checks: (MaxStar / 10) >= MinDifficulty
     //
     // FirstRewardedDiff bitmask for Normal cleared = 2 (bit 1)
     //
-    // CompletedTime must be non-empty for the client to consider it "completed"
-    // (see DungeonCompleteChecker.CheckDefault in client code)
+    // CompletedTime must be non-empty for the game to consider it "completed"
+    // (see DungeonCompleteChecker.CheckDefault in game code)
     //
     if chapter_dungeons.is_empty() && tutorial_skip {
         // Only unlock 1-1, NOT completed - player starts fresh and must play 1-1 first
@@ -582,7 +582,7 @@ pub async fn login(
     }
 
     // Set current position to dungeon 1-1 (the starting point)
-    // The client will update this position as the player navigates
+    // The game will update this position as the player navigates
     let (current_chapter_index, current_dungeon_index) = (1, 1);
 
     let craft_slot_infos = crate::api::inventory::craft::login_data(&state,account_id).await?;
@@ -627,7 +627,7 @@ pub async fn login(
     stamina_results=serde_json::from_value(stamina.clone()).map_err(|e|ServerError::Internal(e.to_string()))?;
     for key in stamina.as_array().into_iter().flatten(){if let Some(kind)=key["Type"].as_str(){user_value[if kind=="Chicken"{"Stamina"}else{kind}]=key["NewValue"].clone();}}
     // Honor medals are stored with the extended currencies, but the native
-    // client reads this older currency from UserInfo rather than its manager.
+    // game reads this older currency from UserInfo rather than its manager.
     user_value["GloryPoint"] = battle["PlayerCurrencyInfos"].as_array().into_iter().flatten()
         .find(|c| c["CurrencyType"] == "GloryPoint").map(|c| c["Amount"].clone())
         .unwrap_or_else(|| serde_json::json!(0));
@@ -780,7 +780,7 @@ pub async fn login(
         pay_shop_item_event_infos: vec![],
         npc_friendly_infos,
         chat_ban_infos: vec![],
-        // Hero friendly info - CRITICAL: cannot be null or client crashes
+        // Hero friendly info - CRITICAL: cannot be null or game crashes
         hero_friendly_info: PlayerHeroFriendlyInfo {
             hero_index: 0,
             selected_hero_index: 0,
@@ -900,7 +900,7 @@ pub async fn get_certificate(
 ) -> Result<Json<GetCertificateResponse>> {
     tracing::info!("Get certificate request");
     
-    // The client uses X509Certificate2(Encoding.UTF8.GetBytes(certificateString))
+    // The game uses X509Certificate2(Encoding.UTF8.GetBytes(certificateString))
     // This expects DER-encoded certificate bytes, NOT PEM format.
     // We need to provide the raw Base64-encoded DER certificate (without PEM headers).
     // The certificate was generated with: openssl req -x509 -newkey rsa:4096 -keyout certs/server.key -out certs/server.crt -days 365 -nodes

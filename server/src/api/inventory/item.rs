@@ -1,4 +1,4 @@
-//! Inventory mutations use client table rules and one database transaction per request.
+//! Inventory mutations use game table rules and one database transaction per request.
 use crate::models::item::ItemGrant;
 use crate::api::{
     battle::campaign_handlers::CurrencyResultInfo3,
@@ -348,7 +348,7 @@ pub(super) async fn give_with(
         mail_overflow(db, account, rewards, mailed).await?;
     }
     // An items row this grant upserted has its first-grant time (`limit`).
-    // Rewarding additional copies must preserve the item's lock in the client
+    // Rewarding additional copies must preserve the item's lock in the game
     // response. A result this grant added already carries it (its upsert
     // returned `locked`); re-read it only for an earlier result.
     let added = rewards.items.len() > items_before;
@@ -554,7 +554,7 @@ async fn complete_achievement_token(
 ) -> Result<Value> {
     // The recovered Guild Conquest mail token awards one victory towards the
     // WinGuildSuppress achievement. The action comes from trusted item data,
-    // never from client-supplied achievement indices or progress.
+    // never from player-supplied achievement indices or progress.
     if potion["ActionSubValue"] != "WinGuildSuppress" || n(potion,"ActionValue2") != 0 || amount <= 0 {
         return Err(rule("InvalidAction"));
     }
@@ -896,7 +896,7 @@ async fn execute(
                 .packages
                 .get(&index)
                 .ok_or_else(|| rule("PackageDataNotFound"))?;
-            // Match the client's raised legacy cap, preserving special package limits.
+            // Match the game's raised legacy cap, preserving special package limits.
             let max_open = match n(package, "MaxOpenCount") {
                 50 => 1000,
                 limit => limit,
@@ -1238,11 +1238,11 @@ async fn sell_or_break(
     }
     Ok(out)
 }
-/// Most pieces one sell/chest request may name. The client sends every
+/// Most pieces one sell/chest request may name. The game sends every
 /// selected piece in one request with no cap of its own, and a fully expanded
 /// bag (280 + 140 x 8) plus the chest holds 1440 (more when over capacity).
 /// The former 1000 cap answered such "sell all" requests with HTTP 400, which
-/// the client shows as a generic network error.
+/// the game shows as a generic network error.
 pub(crate) const EQUIP_BATCH_LIMIT: usize = 5000;
 async fn equipment_action(
     db: &mut PgConnection,
@@ -1373,7 +1373,7 @@ async fn expand(
     tiers.sort_by_key(|r| n(r, "EquipItemExtendCount"));
     // The native request contains only the total price, not an expansion count.
     // Recover the unique quantity from the same successive table tiers the
-    // client's GetTotalPrice uses. Never accept partial prices or skip a tier.
+    // game's GetTotalPrice uses. Never accept partial prices or skip a tier.
     let price = req.number("ReqGem", 0)?;
     if price <= 0 {
         return Err(rule("ReqGemError"));
@@ -1534,7 +1534,7 @@ pub(crate) async fn normalize_booster_timers(
         }
         let group = n(data, "BoosterItemIndex");
         // Older servers stored day/week consumable IDs separately, while the
-        // client maps both onto one timer. Preserve every unexpired second once
+        // game maps both onto one timer. Preserve every unexpired second once
         // and delete the alias in the same caller-owned transaction.
         crate::db::query("INSERT INTO item_boosters(account_id,item_index,start_time,end_time)
             SELECT account_id,$1,start_time,end_time FROM item_boosters

@@ -504,7 +504,7 @@ async fn execute_inner(
         "get_match_ranker" | "get_server_ranker" | "get_world_ranker" => {
             let old = r.number("SeasonIndex", season(s).0)?;
             let old = if old == 0 { season(s).0 } else { old };
-            // The client sends zero-based, inclusive page boundaries.
+            // The game sends zero-based, inclusive page boundaries.
             let from = r.number("StartRank", 0)?.max(0);
             let to = r.number("EndRank", from + 99)?.max(from);
             if to - from >= 1000 {
@@ -582,7 +582,7 @@ async fn execute_inner(
             out["AccountInfo"] = mine;
             out["SwordResult"] = match_tickets(db, s, a,kind,0).await?;
             // Honor registers the eligible collection, not a saved party deck.
-            // Applying it as DeckInfo would replace the client's four-hero deck.
+            // Applying it as DeckInfo would replace the game's four-hero deck.
             out["DeckInfo"] = if kind==1 {Value::Null} else {
                 json!({"HeroIndices":heroes,"LeaderHeroIndex":if leader==0{heroes[0]}else{leader}})
             };

@@ -131,7 +131,7 @@ pub struct FestivalOverride {
 }
 
 /// Festival schedule status; with Key and Mode (Open, Closed or Auto), a
-/// server-wide override for testing. Clients see a change at their next login.
+/// server-wide override for testing. Players see a change at their next login.
 pub async fn gm_festivals(State(state): State<AppState>, Form(req): Form<FestivalOverride>) -> Result<Json<serde_json::Value>> {
     let mut tx = crate::database::begin(&state.db).await?;
     let festivals = match req.key.as_deref().filter(|k| !k.is_empty()) {

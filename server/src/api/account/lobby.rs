@@ -43,7 +43,7 @@ pub async fn first_lobby(
     State(state): State<AppState>,
     Form(req): Form<FirstLobbyRequest>,
 ) -> Result<Json<FirstLobbyResponse>> {
-    // Client sends SessionKey, not SessionId
+    // The game sends SessionKey, not SessionId
     let session_id = req.session_key.or(req.session_id)
         .ok_or_else(|| ServerError::SessionExpired)?;
     
@@ -152,7 +152,7 @@ pub async fn enter_lobby(
 }
 
 /// The native lobby response does not define UserInfo/Heroes/Items. The patched
-/// client opts out of those legacy snapshots; initial login remains complete.
+/// game opts out of those legacy snapshots; initial login remains complete.
 pub async fn enter_lobby_http(
     State(state): State<AppState>,
     headers: axum::http::HeaderMap,
@@ -169,10 +169,10 @@ pub async fn enter_lobby_http(
     Ok(Json(value))
 }
 
-/// `catalog` is the shop catalog token a compact client acknowledged: the
+/// `catalog` is the shop catalog token a compact game acknowledged: the
 /// catalog is then omitted while unchanged. `None` always sends it, untokened.
 async fn enter_lobby_inner(state: AppState, req: EnterLobbyRequest, compact: bool, catalog: Option<&str>) -> Result<Json<EnterLobbyResponse>> {
-    // Client sends SessionKey, not SessionId
+    // The game sends SessionKey, not SessionId
     let session_id = req.session_key.or(req.session_id)
         .ok_or_else(|| ServerError::SessionExpired)?;
     
@@ -277,7 +277,7 @@ async fn enter_lobby_inner(state: AppState, req: EnterLobbyRequest, compact: boo
     // MaxStar encoding: difficulty * 10 + stars
     //   - Chapter 1 has MinDifficulty = Normal (1), not Easy (0)!
     //   - So the DB stores best_star = 3, but we send MaxStar = 13 (Normal 3-star)
-    //   - The client checks: (MaxStar / 10) >= MinDifficulty to verify completion
+    //   - The game checks: (MaxStar / 10) >= MinDifficulty to verify completion
     //
     let mut dungeon_infos: Vec<ChapterDungeonInfo> = campaign_rows.iter().map(|row| {
         let chapter_id: i32 = row.get("chapter_id");
@@ -323,7 +323,7 @@ async fn enter_lobby_inner(state: AppState, req: EnterLobbyRequest, compact: boo
 
     // EnterLobby does not reinitialize PlayerCurrencyInfos. Publish withdrawal
     // refunds through the common handler too, so native boss entry sees the
-    // restored gauge immediately without requiring a fresh client login.
+    // restored gauge immediately without requiring a fresh game login.
     if withdrawal["ReservedCurrencyResults"].is_array() {
         battle["ReservedCurrencyResults"] = withdrawal["ReservedCurrencyResults"].clone();
     }

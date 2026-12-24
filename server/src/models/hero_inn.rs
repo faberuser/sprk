@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// Friendly action types matching the client's FriendlyActionType enum
+/// Friendly action types matching the game's FriendlyActionType enum
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq)]
 #[repr(i32)]
 pub enum FriendlyActionType {
@@ -44,7 +44,7 @@ impl From<i32> for FriendlyActionType {
 }
 
 /// Player hero friendly info - the main Hero Inn state
-/// Matches the client's PlayerHeroFriendlyInfo class
+/// Matches the game's PlayerHeroFriendlyInfo class
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct PlayerHeroFriendlyInfo {
@@ -59,7 +59,7 @@ pub struct PlayerHeroFriendlyInfo {
     pub last_gift_time: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_time: Option<String>,
-    // Always serialize this field - the client needs it for the 3 hero portraits
+    // Always serialize this field - the game needs it for the 3 hero portraits
     #[serde(default)]
     pub selected_hero_indice: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -79,7 +79,7 @@ pub struct StaminaResultInfo {
 }
 
 /// Currency result info (version 3 with additional fields)
-/// Client expects: CurrencyType (enum string), AddValue, NewValue
+/// The game expects: CurrencyType (enum string), AddValue, NewValue
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct CurrencyResultInfo3 {
@@ -105,7 +105,7 @@ pub struct CurrencyResultInfo3 {
 }
 
 /// Friendship point result info
-/// Client expects: AddValue, AddDailyAccValue, NewValue, NewDailyAccValue
+/// The game expects: AddValue, AddDailyAccValue, NewValue, NewDailyAccValue
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct FriendshipPointResultInfo {
@@ -115,8 +115,8 @@ pub struct FriendshipPointResultInfo {
     pub new_daily_acc_value: i32, // Usually 0
 }
 
-/// Item result info - matches client's NShared.ItemResultInfo
-/// Client expects: ItemIndex, AddCount, NewCount
+/// Item result info - matches the game's NShared.ItemResultInfo
+/// The game expects: ItemIndex, AddCount, NewCount
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 #[allow(dead_code)]
@@ -204,7 +204,7 @@ pub const CLOSENESS_GIFT_POINTS: i32 = 100;
 // ============================================================================
 
 /// Roulette info - current state of the roulette
-/// Matches the client's RouletteInfo class
+/// Matches the game's RouletteInfo class
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct RouletteInfo {
@@ -214,7 +214,7 @@ pub struct RouletteInfo {
 }
 
 /// Roulette reward info - defines a reward section on the wheel
-/// Matches the client's RouletteRewardInfo class
+/// Matches the game's RouletteRewardInfo class
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct RouletteRewardInfo {

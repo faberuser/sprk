@@ -380,7 +380,7 @@ async fn send_chat(
     content["ReceiverName"] = json!(target_name.unwrap_or_default());
     let mut tx = crate::database::begin(&state.db).await?;
     crate::postgres::lock_account(&mut *tx, account).await?;
-    // Native SendToParty uses GroupType=None and a client-supplied receiver
+    // Native SendToParty uses GroupType=None and a player-supplied receiver
     // list. Resolve the actual party here, including the sender's local echo.
     let party = if group == "Party" {
         let room: i64 = crate::db::query_scalar("SELECT r.id FROM battle_rooms r JOIN battle_room_members m ON m.room=r.id WHERE m.account=$1")
@@ -399,7 +399,7 @@ async fn send_chat(
     for link in links {
         let slot = integer(&link["EquipItemInfo"]["SlotIndex"]).unwrap_or(0);
         let eq = crate::api::extensions::equip(&mut tx, account, slot).await?;
-        // Client-supplied stats and item identity are replaced by owned equipment.
+        // Player-supplied stats and item identity are replaced by owned equipment.
         // Chat recipients cannot resolve the sender's account-wide soul list.
         // Embed the attached soul in the snapshot so the native inspector keeps
         // the liberated name, advancement frame and reinforcement badge.

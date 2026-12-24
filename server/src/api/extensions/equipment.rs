@@ -89,7 +89,7 @@ pub(super) async fn execute(
                     "AwakenPoint",
                 );
             }
-            // The client charges the awakened star's price once per material
+            // The game charges the awakened star's price once per material
             // icon, and shows each awakening stone as its own icon.
             let material_count =
                 materials.len() as i64 + pairs.iter().map(|(_, count)| count).sum::<i64>();
@@ -329,7 +329,7 @@ pub(super) async fn execute(
             eq.star = 0;
             eq.upgrade_star_fail_bonus = 0;
             // Restoration keeps the same equipment slot on the server. The
-            // native client removes and reapplies it using this owner field.
+            // native game removes and reapplies it using this owner field.
             let parts = (1..=10).map(|part| format!("equip_item_slot_index_{part}")).collect::<Vec<_>>().join(",");
             let owner: Option<i32> = crate::db::query_scalar(sqlx::AssertSqlSafe(format!(
                 "SELECT hero_index FROM heroes WHERE account_id=$1 AND $2 IN ({parts}) ORDER BY hero_index LIMIT 1")))
@@ -724,7 +724,7 @@ pub(super) async fn spendable_gem(db: &mut PgConnection, account: i64) -> Result
 /// rolls run in memory, paying each like a normal reforge (coupon first, then
 /// the table currency, plus any per-try items). The run stops at the first hit
 /// or when the next try is unaffordable; the costs are charged once and only
-/// the last roll is left pending, so the client confirms it as usual.
+/// the last roll is left pending, so the game confirms it as usual.
 ///
 /// Guarantee: misses add up across runs for this line and target
 /// (`sprk_target_pity`); the `REFORGE_PITY`th accumulated try rolls the target.

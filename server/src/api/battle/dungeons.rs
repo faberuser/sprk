@@ -399,7 +399,7 @@ pub(super) async fn stamina_exp(db: &mut PgConnection, s: &AppState, a: i64, cos
 /// Returns null when nothing changed, otherwise `{"CurrencyResults":[..],
 /// "KeyResult":..}`. The first currency result reports the uncapped sum the
 /// native reward gauge animates (it derives converted keys from it); the second
-/// leaves the client holding the stored remainder.
+/// leaves the game holding the stored remainder.
 pub(super) async fn eclipse_points(db: &mut PgConnection, s: &AppState, a: i64, stamina: i64) -> Result<Value> {
     const KEY: i64 = 22;
     let gain = stamina.max(0).saturating_mul(settings(s, "EclipsePointPerStamina", 100).max(0));
@@ -617,7 +617,7 @@ pub(super) async fn require_dragon_unlock(db: &mut PgConnection, s: &AppState, a
         let index = condition[0].as_i64().unwrap_or(0);
         // Pre-Doomsday RaidTable requires normal RaidLevel 10 for the first
         // Hard Dragon stage. Our later table was lowered to 8; keep the server
-        // gate aligned with the client build the launcher distributes.
+        // gate aligned with the game build the updater distributes.
         let mut required = condition[1].as_i64().unwrap_or(i64::MAX);
         if index != n(raid, "Index") {
             required = required.max(10);
@@ -697,7 +697,7 @@ pub(super) async fn validate_inner(
     }
     if matches!(battle_type,25|30) { challenge::validate(s,r,service)?; }
     if matches!(battle_type, 12 | 29) {
-        // Dragon solo variants still use BattleType.Raid in the client table.
+        // Dragon solo variants still use BattleType.Raid in the game table.
         // Native multiplayer variants require an authenticated worker run.
         let raid = raid_data(s, r)?;
         let solo_type = if battle_type == 29 { 3 } else { 1 };
@@ -1873,7 +1873,7 @@ pub(super) async fn punishment_clears(
 
 /// SPRK: event ticket balances for event menus. With `ChapterIndex`, that
 /// event's balance, and later key results show it. Without, every event's
-/// balance (the client keeps them to show a menu's count at once) and the
+/// balance (the game keeps them to show a menu's count at once) and the
 /// event later key results belong to.
 pub(crate) async fn event_ticket(
     axum::extract::State(s): axum::extract::State<AppState>,

@@ -1,4 +1,4 @@
-# Keep databases, client releases, native binaries, and build output out of images.
+# Keep databases, game releases, native binaries, and build output out of images.
 *
 !Cargo.toml
 !Cargo.lock
@@ -16,16 +16,12 @@
 !server/tables/
 !server/tables/**
 !config/
-!config/client-update-public.pem
+!config/update-public.pem
 !config/mission-rule-gaps.json
 !server/scripts/
 !server/scripts/docker/
 !server/scripts/docker/*.sh
 !server/scripts/docker/prepare_illustration_runtime.py
-!client/
-!client/managed/
-!client/managed/SprkNetworkPerformance/
-!client/managed/SprkNetworkPerformance/SprkNetworkPerformance.cs
 !build-input/
 !build-input/worker/
 !build-input/worker/**

@@ -106,7 +106,7 @@ pub(super) async fn tick(s:&AppState,run:&mut Run)->Result<()> {
         if now()>=deadline {complete(s,run).await?;}
     } else if now()>deadline+15 {
         // Let the native UI auto-pick first, including its animation time.
-        // Server fallback also bounds stalled or malicious draft clients.
+        // Server fallback also bounds stalled or malicious draft players.
         let count=number(definition(s,run)?,"SelectableCount4Deck") as usize;
         for side in actors(s,run)? {
             if run.payload["Draft"]["Submitted"].get(run.members[side].to_string()).is_none() {

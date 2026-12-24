@@ -413,9 +413,9 @@ async fn begin_local_inner(
     entry["ServiceRequired"] = json!(s.tables.services.rules["RequireBattleService"]==true);
     entry["DeckSnapshot"] = if let Some(preset) = story_party(s, d) {
         entry["PresetStoryParty"] = preset.clone();
-        json!([]) // Client builds the loaned actors from SubStoryData, not account gear.
+        json!([]) // The game builds the loaned actors from SubStoryData, not account gear.
     } else if !loaned_campaign_heroes(s, d, r)?.is_empty() {
-        // Fixed story actors are built from DungeonHeroSet by the client, not
+        // Fixed story actors are built from DungeonHeroSet by the game, not
         // account gear. Do not publish a player-deck recommendation for them.
         let loaned = loaned_campaign_heroes(s, d, r)?;
         entry["LoanedHeroIndices"] = json!(party.iter().filter(|id| loaned.contains(id)).collect::<Vec<_>>());
@@ -803,7 +803,7 @@ async fn complete_inner(
         // A repeated party slot sees this slot's level, EXP and flask.
         loaded.insert(*id, (h, details));
         // The result card shows TotalExp(NewLevel, NewValue) minus
-        // TotalExp(OldLevel, NewValue - AddValue), matching the client's own
+        // TotalExp(OldLevel, NewValue - AddValue), matching the game's own
         // tutorial result builder. AddValue is therefore the local-EXP delta
         // (negative after level-ups), not the base gain; otherwise level-ups
         // inflate the label and the booster share is never shown.
@@ -841,7 +841,7 @@ async fn complete_inner(
 
     let mut out = rewards(db, s, a, reward).await?;
     // Field raids reuse legacy story chapters, but their stage unlock is carried
-    // by CompletedRaidInfo. CampaignResults triggers the client's story-node
+    // by CompletedRaidInfo. CampaignResults triggers the game's story-node
     // traversal and camera effects on those closed maps.
     let field_raid = s.tables.battle.find("Raid", &[("Index", int(r, "RaidIndex")?), ("Level", int(r, "RaidLevel")?)])
         .is_some_and(|raid| n(raid, "Type") == 13 && n(raid, "ChapterIndex") == c && n(raid, "DungeonIndex") == di);
